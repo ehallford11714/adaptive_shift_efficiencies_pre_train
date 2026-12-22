@@ -1,0 +1,407 @@
+% Compile twice with XeLaTeX. See README.md. All figures are vector PDFs.
+\documentclass[11pt,letterpaper]{article}
+\usepackage[letterpaper,left=1.04in,right=1.04in,top=0.98in,bottom=0.96in,headheight=21pt,headsep=19pt,footskip=30pt]{geometry}
+\usepackage{fontspec,amsmath,amsthm,unicode-math}
+\IfFontExistsTF{Liberation Serif}{\setmainfont{Liberation Serif}}{\setmainfont{Latin Modern Roman}}
+\IfFontExistsTF{IBM Plex Sans}{\setsansfont{IBM Plex Sans}[Scale=0.94]}{\setsansfont{Latin Modern Sans}}
+\setmathfont{Latin Modern Math}
+\setmonofont{Latin Modern Mono}[Scale=0.9]
+\usepackage{graphicx,booktabs,enumitem,titlesec,fancyhdr,microtype,caption,array}
+\usepackage[table]{xcolor}
+\usepackage{hyperref}
+\definecolor{ink}{HTML}{102E43}
+\definecolor{teal}{HTML}{00685E}
+\definecolor{slate}{HTML}{405C71}
+\definecolor{mist}{HTML}{E6F2EF}
+\definecolor{grey}{HTML}{CDDBDF}
+\definecolor{body}{HTML}{172531}
+\hypersetup{colorlinks=true,citecolor=teal,linkcolor=teal,urlcolor=teal,
+pdftitle={Adaptive dimension shifting in language model training},
+pdfsubject={Compute at matched loss, channel retention and the softmax bottleneck},
+pdfauthor={kineteq.ai research},pdfkeywords={Shade Theory, softmax bottleneck, transformer, channel selection, low-rank approximation}}
+\setlength{\parindent}{1.24em}
+\setlength{\parskip}{1.7pt plus .3pt}
+\setlength{\emergencystretch}{1.2em}
+\linespread{1.035}
+\setlength{\abovedisplayskip}{6pt}
+\setlength{\belowdisplayskip}{6pt}
+\setlength{\abovedisplayshortskip}{4pt}
+\setlength{\belowdisplayshortskip}{4pt}
+\renewcommand\headrule{\hbox to\headwidth{\color{grey}\leaders\hrule height .55pt\hfill}}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\sffamily\fontsize{8.6}{10}\selectfont\color{teal}\bfseries SHADE THEORY\quad{\color{slate}\mdseries / \quad LANGUAGE MODEL TRAINING}}
+\fancyhead[R]{\sffamily\fontsize{8.6}{10}\selectfont\color{slate}kineteq.ai research\quad \textbar\quad 2026}
+\fancyfoot[L]{\sffamily\fontsize{8.6}{10}\selectfont\color{slate}Adaptive dimension shifting in language model training}
+\fancyfoot[R]{\sffamily\small\bfseries\color{teal}\thepage}
+\titleformat{\section}{\sffamily\bfseries\Large\color{ink}}{\color{teal}\thesection}{.7em}{}
+\titleformat{\subsection}{\sffamily\bfseries\large\color{teal}}{\thesubsection}{.65em}{}
+\titlespacing*{\section}{0pt}{12pt plus 2pt}{5pt}
+\titlespacing*{\subsection}{0pt}{8pt plus 2pt}{3pt}
+\DeclareCaptionFont{cap}{\sffamily\fontsize{9.1pt}{11.5pt}\selectfont\color{slate}}
+\DeclareCaptionLabelSeparator{periodquad}{.\enspace}
+\captionsetup{hypcap=false,font=cap,labelfont={bf,color=ink},labelsep=periodquad,justification=raggedright,singlelinecheck=false,skip=4pt}
+\newtheoremstyle{formal}{6pt}{4pt}{\normalfont}{}{\sffamily\bfseries\color{ink}}{.}{.5em}{}
+\theoremstyle{formal}
+\newtheorem{thm}{Theorem}
+\newtheorem{prop}{Proposition}
+\newtheorem{cor}{Corollary}
+\renewcommand\proofname{\normalfont\bfseries\color{ink}Proof}
+\newcommand{\fig}[3]{\par\vspace{5pt}\noindent\begin{minipage}{\linewidth}\centering\includegraphics[width=\linewidth]{figures/#1.pdf}\captionof{figure}{#2}\label{#3}\end{minipage}\par\vspace{3pt}}
+\newenvironment{exhibit}[1]{\par\addvspace{6pt}\noindent\begin{minipage}{\linewidth}\captionof{table}{#1}\vspace{3pt}\centering\sffamily\small\renewcommand{\arraystretch}{1.12}\setlength{\tabcolsep}{5pt}}{\end{minipage}\par\addvspace{5pt}}
+\newcommand{\note}[1]{\par\vspace{2pt}\raggedright{\fontsize{8.9pt}{11.2pt}\selectfont\color{slate}#1\par}}
+\newcommand{\E}{\mathbb E}
+\newcommand{\R}{\mathbb R}
+\newcommand{\one}{\mathbf{1}}
+\newcommand{\KL}{D_{\mathrm{KL}}}
+\DeclareMathOperator{\rank}{rank}
+\DeclareMathOperator{\softmax}{softmax}
+\newcommand{\startpage}{\clearpage}
+\newcommand{\pre}{\vspace{2pt}\noindent}
+\newcommand{\arxiv}[1]{\href{https://arxiv.org/abs/#1}{arXiv\kern.12em#1}}
+\raggedbottom
+\begin{document}
+\color{body}
+\noindent{\sffamily\bfseries\fontsize{9.1pt}{11pt}\selectfont\color{teal}RESEARCH ARTICLE\quad / \quad PREPRINT\hfill 21 DECEMBER 2026}\par\vspace{10pt}
+\phantomsection\pdfbookmark[0]{Adaptive dimension shifting}{title}
+{\raggedright\fontsize{26pt}{29pt}\selectfont\bfseries\color{ink}Adaptive dimension shifting in\\language model training\par}
+\vspace{4pt}
+{\raggedright\sffamily\fontsize{13.6pt}{17pt}\selectfont\color{slate}Compute at matched loss, channel retention and the softmax bottleneck\par}
+\vspace{11pt}
+\noindent{\sffamily\large\bfseries kineteq.ai research}\par
+\vspace{9pt}\noindent{\color{teal}\rule{\linewidth}{1pt}}\par
+\section*{Abstract}
+Can a language model learn more cheaply by changing which of its stored channels are active? We study a transformer that trains a narrow network at each update and periodically replaces channels with low recent embedding-gradient energy. We separate the arithmetic cost of a token, the capacity to represent a target distribution and the number of tokens required to learn it. A spectral lower bound converts missing directions in centered log probabilities into excess cross-entropy for an affine softmax head. Two synthetic sources with \(10^{13}\) prediction targets illustrate why parameter and token counts alone cannot guarantee equal loss. In 66 training runs on Tiny Shakespeare, adaptive width 128 reached 2.30 nats per character with a median \(5.13\times\) reduction in estimated training matrix FLOPs against width 512. Fixed widths 128 and 64 achieved \(5.31\times\) and \(11.81\times\). Adaptive replacement disrupted predictions less than random replacement, yet 478 of 480 newly admitted channels were removed at the next exchange. Six follow-up runs show that retaining the initial survivors and recycling the newest channels reproduced all three adaptive crossing times. The experiment supports a benefit from reducing active width and provides little evidence that repeated scoring improves on a stable set of channels.
+\par\vspace{5pt}
+\noindent{\sffamily\small\color{slate}\textbf{Keywords}\quad transformer training, dynamic sparsity, model width, cross-entropy, representation learning}
+\section{Introduction}
+A model that spends one tenth as much arithmetic on each token can afford almost ten times as many tokens before losing its advantage. Whether that allowance suffices depends on what the model can express and how much learning it preserves when its representation changes.
+
+We call the periodic exchange of active coordinates \emph{dimension shifting}. Within a run the active width stays fixed. The method changes the identities of the coordinates that participate in both training passes. This definition makes the hypothesis testable against a smaller network that never exchanges a channel. We ask how much computation the method saves at a common loss, what determines the damage from an exchange, and when a narrow decoder makes the target unattainable.
+
+The motivating proposal was a thousandfold reduction in training compute. Reducing both axes of a square linear map by 32 cuts its per-token arithmetic by a factor of 1,024. The proposal also requires that the model keep learning with fewer active coordinates. We evaluate these conditions separately and report the failures alongside the successful threshold crossings.
+\startpage
+\section{Related work}
+\subsection{Representation, width and training cost}
+In Shade Theory, the accessibility of a prediction depends on the decoder allowed to read a representation \cite{shademonograph}. Given a context \(X\), response \(Y\) and deterministic representation \(Z=f(X)\), define the best risk \(L_{\mathcal D}(Z)\) in a decoder class \(\mathcal D\). A fitted decoder \(d\in\mathcal D\) has population log loss
+\begin{equation}\label{eq:shade}
+ L(d,Z)=H(Y\mid Z)+
+ \underbrace{L_{\mathcal D}(Z)-H(Y\mid Z)}_{\text{decoder approximation}}
+ +\underbrace{L(d,Z)-L_{\mathcal D}(Z)}_{\text{fitting gap}}.
+\end{equation}
+The second term is an infimum of expected conditional KL divergences. The third measures performance relative to that infimum. Even if \(Z\) identifies every context, a restricted decoder may have a positive approximation gap. This observation motivates our analysis of output width.
+
+Li et al.\ \cite{intrinsic} study optimization over random subspaces of parameter space. A small number of optimization directions can still require full-width products. Reducing the size of the executed matrices changes the cost of a training step. A wider model can nevertheless win by converging in fewer steps \cite{trainbig}. Compute-optimal scaling studies likewise vary model size and training data jointly \cite{hoffmann}. Here we follow the cost of reaching a specified loss within an explicit finite training horizon.
+\subsection{Changing the active network}
+Slimmable networks share weights across executable widths \cite{slim}. DynaBERT uses rewiring and distillation to train models that support different widths and depths \cite{dynabert}. Evolving Subnetwork Training samples transformer components and increases active capacity over time \cite{est}. Our experiment starts from random initialization, keeps the active width constant and explicitly compares the full training trajectory with one that uses fixed channels.
+
+RigL periodically changes sparse connectivity using magnitudes and gradients \cite{rigl}. Dietrich et al.\ \cite{dietrich} combine magnitude pruning with random reallocation in BERT pretraining. We instead remove entire channels, using one score per channel from the tied embedding, and sample replacements uniformly from inactive channels. GaLore \cite{galore} projects gradients to reduce optimizer memory. Our method keeps a full bank of weights and moments. Its intended saving comes from narrower forward and backward operations.
+\subsection{The limits of an affine decoder}
+Yang et al.\ \cite{yang} identified the matrix-rank restriction of a linear softmax language model. Ganea et al.\ \cite{ganea} studied implications for loss and mode prediction, and Godey et al.\ \cite{godey} related a loss gap to the singular spectrum of an ideal head as its width approaches vocabulary size. Nebli et al.\ \cite[Prop.~6.1]{nebli} give a spectral lower bound using a probability floor along a logit interpolation. Our bound uses strictly positive target rows and permits arbitrarily small predicted probabilities. It concerns the complete next-token distribution. Matching a subset of likely token probabilities can require much less capacity \cite{basri}.
+
+These distinctions shape our comparisons. The spectral theorem concerns capacity under a fixed output map. The training study compares arithmetic at a measured level of loss. The intervention study holds a trained state fixed and changes only which channels leave. Each addresses a different explanation for why a smaller active network might succeed.
+
+
+\startpage
+\section{Compute at a common loss}\label{sec:cost}
+Consider a decoder-only transformer \cite{vaswani} with \(L\) blocks, active width \(x\), vocabulary size \(V\), context length \(T\) and a feedforward expansion of four. We count a multiply and an addition as two FLOPs. Each linear weight contributes two forward and four backward FLOPs per token. Query, key, value and output projections use \(4x^2\) weights per block, and the two feedforward projections use \(8x^2\). The two attention products add \(12Tx\) per block with full masked matrices. The vocabulary projection contributes \(6Vx\). Thus
+\begin{equation}\label{eq:cost}
+ c(x)=72Lx^2+(12LT+6V)x=ax^2+bx .
+\end{equation}
+This convention excludes embeddings looked up by index, elementwise operations, optimizer and routing work, communication, memory transfers, validation and offline diagnostics. It approximates the arithmetic of a packed implementation. A full-width multiplication followed by masking would forfeit much of the saving.
+\begin{prop}[Token budget at matched loss]\label{prop:cost}
+Let \(D=rw\) with \(r>1\). Suppose two runs first attain the same loss threshold after positive token counts \(N_D\) and \(N_w\). Write \(m=N_w/N_D\). The matrix FLOP reduction factor is
+\begin{equation}\label{eq:ratio}
+ S=\frac{R}{m},\qquad
+ R=\frac{c(D)}{c(w)}=r^2\frac{aD+b}{aD+rb},
+ \qquad r<R<r^2 .
+\end{equation}
+\end{prop}
+\begin{proof}
+Divide the total costs \(N_Dc(D)\) and \(N_wc(w)\) and substitute \(w=D/r\). The bounds follow from \(aD,b>0\) and \(r>1\). At fixed \(r,L,V,T\), \(R\) tends to \(r^2\) as \(D\) grows.
+\end{proof}
+The break-even token multiplier is \(R\). If the narrow run misses the target, its matched-loss saving remains unobserved. A target reduction \(s\) requires \(m\le R/s\). If additional costs per token are \(h_D,h_w\) in the same units, the exact ratio becomes \(S(1+h_D/c(D))/(1+h_w/c(w))\).
+
+\fig{scaling}{Effect of context length on the arithmetic ratio for \(D=50{,}000\), \(V=20{,}000\) and \(L=333\). Points mark quarter width. Curves interpolate the cost formula over positive widths. Actual networks require compatible integer widths.}{fig:scale}
+\startpage
+\section{From output width to excess log loss}\label{sec:spectral}
+The cost ratio assumes the target can be reached. We now ask which losses a fixed output head can represent, allowing the hidden states to be learned by any procedure. Consider \(n\) contexts with masses \(\pi_i>0\) summing to one and conditional probability rows \(P_i\) over \(V\) tokens. Assume \(P_{ij}>0\). Let \(Q_i\) be predicted rows, \(\mathcal L(Q)=-\sum_{ij}\pi_iP_{ij}\log Q_{ij}\), and \(H=\mathcal L(P)\). All logarithms are natural and act entrywise on matrices.
+
+Write \(C=I_V-\one\one^\top/V\) for the centering projection and \(B=(\log P)C\). If \(Q=\softmax(UW+\one b^\top)\) row by row, with \(U\in\R^{n\times w}\), then row normalization adds only row constants to logits. Therefore \(\rank((\log Q)C)\le w+1\), or \(w\) without bias. This is the starting point of the softmax rank argument \cite{yang}.
+\begin{thm}[A spectral lower bound for positive targets]\label{thm:spectral}
+Let \(a_i=\min_j P_{ij}\), \(Y=\operatorname{diag}(\sqrt{\pi_i a_i})B\), and \(R_0>0\) satisfy \(R_0\ge\max_i\|B_{i,:}\|_2\). If \(Q\) is positive and \(\rank((\log Q)C)\le k\), then
+\begin{equation}\label{eq:spectrum}
+ \mathcal L(Q)-H\ \ge\
+ \frac{e^{-R_0}-1+R_0}{R_0^2}\sum_{j>k}\sigma_j(Y)^2 ,
+\end{equation}
+where singular values are ordered from largest to smallest.
+\end{thm}
+\begin{proof}
+Put \(A=\log Q-\log P\) and \(f(t)=e^t-1-t\). Because both probability rows sum to one,
+\begin{equation}\label{eq:kl}
+ \KL(P_i\Vert Q_i)=\sum_j P_{ij}f(A_{ij}).
+\end{equation}
+For \(|t|\le R_0\), the identity \(f(t)=t^2\int_0^1(1-u)e^{ut}\,du\) yields \(f(t)\ge t^2 f(-R_0)/R_0^2\) by replacing \(t\) in the exponential by \(-R_0\). Outside this interval, monotonicity on each side of zero and \(f(R_0)\ge f(-R_0)\) imply \(f(t)\ge f(-R_0)\). Hence
+\[
+ f(t)\ge f(-R_0)\min\{1,t^2/R_0^2\}.
+\]
+Let \(\Pi\) project orthogonally onto the kernel of \((\log Q)C\). Since \(AC\Pi=-B\Pi\), the norm of row \(i\) of \(B\Pi\) is bounded by both \(\|A_{i,:}\|_2\) and \(R_0\). For nonnegative \(u_j\), the inequality \(\sum_j\min\{1,u_j\}\ge\min\{1,\sum_j u_j\}\) now gives
+\[
+ \KL(P_i\Vert Q_i)\ge a_i f(-R_0)\frac{\|(B\Pi)_{i,:}\|_2^2}{R_0^2}.
+\]
+Sum with weights \(\pi_i\). The squared-norm term becomes \(\|Y\Pi\|_F^2\). Since \(Y(I-\Pi)\) has rank at most \(k\), its squared error relative to \(Y\) is at least the singular-value tail by the Eckart--Young theorem \cite{eckart}. This proves \eqref{eq:spectrum}.
+\end{proof}
+The bound uses no uniform lower bound on predictions. Its dependence on the smallest target probabilities can make it weak in large vocabularies. Empirical rows containing zero counts cannot be substituted directly. Smoothing would define a different target distribution.
+
+For a model family \(\mathcal M_w\), define the minimum accessible width at tolerance \(\eta\) by
+\[
+ w_\eta=\min\{w:\inf_{Q\in\mathcal M_w}\mathcal L(Q)\le H+\eta\},
+\]
+with the empty minimum set to infinity. A spectral bound greater than \(\eta\) rules out that width. A smaller bound leaves feasibility open. The next construction gives an exact result at zero tolerance.
+\startpage
+\subsection{An exactly solvable family}\label{sec:family}
+Partition \(V\) symbols into \(M=V/g\) equal groups. Contexts are uniform over the preceding symbol. Each next symbol in its group receives probability \(p\), and every other symbol receives \(q\), with \(p>q>0\) and \(gp+(V-g)q=1\). Write \(Z\) for the \(V\times M\) matrix of group indicators, \(\lambda=\log(p/q)\), and \(C\) for the centering matrix. Then
+\[
+ (\log P)C=\lambda ZZ^\top C,\qquad
+ H=-gp\log p-(V-g)q\log q.
+\]
+Since \(Z^\top Z=gI_M\), \(ZZ^\top/g\) projects onto the group-constant vectors. Removing the all-ones direction leaves \(M-1\) nonzero singular values, each \(\lambda g\). Thus exact fitting already requires access to the group contrasts.
+\begin{prop}[Exact width with final LayerNorm]\label{prop:exact}
+For \(M\ge2\), a transformer with a final coordinate LayerNorm followed by a shared affine softmax head requires width at least \(M\) to represent this source exactly. Every compatible width \(x\ge M\) attains it with tied embeddings, identity residual blocks and learned positions set to zero.
+\end{prop}
+\begin{proof}
+Before the scale and bias of LayerNorm \cite{layernorm}, each normalized row has zero coordinate mean. After the affine transformation, all rows lie in one affine subspace of dimension at most \(x-1\). Centering the rows across contexts removes the offset. Thus \(C(\log Q)C\) has rank at most \(x-1\). The target rank is \(M-1\), so \(x\ge M\). This remains necessary at zero infimal excess loss. In a sequence approaching zero excess, each nonnegative term in \eqref{eq:kl} vanishes, forcing entrywise convergence of the log probabilities. Rank at most \(x-1\) is a closed condition because the relevant minors vanish.
+
+For the construction, pad the \(M\)-dimensional vectors below with zeros to width \(x\). Assign the same token embedding to every member of group \(k\),
+\begin{equation}
+ u_k=e_k-\frac{1}{M}\sum_{a=1}^{M}e_a,\qquad
+ u_k^\top u_j=\mathbf{1}_{k=j}-1/M .
+\end{equation}
+Zero the attention and feedforward outputs. The residual stream then carries \(u_k\) to the final normalization. Its mean is zero and its coordinate variance is \(v=(1-1/M)/x\). With zero bias and gain \(\lambda\sqrt{v+\epsilon_{\rm LN}}\), the final state equals \(\lambda u_k\). Tying the head to the token embeddings \cite{press} gives a logit difference of \(\lambda\) between groups. The ratio \(p/q\) and row normalization determine every entry.
+\end{proof}
+\begin{cor}[One group per symbol]\label{cor:single}
+For \(g=1\), any affine softmax head of width \(w\), even without a final normalization restriction, satisfies
+\begin{equation}\label{eq:single}
+ \mathcal L(Q)-H\ge \frac{(V-w-2)_+}{V}\,q\,(\lambda-1+e^{-\lambda}).
+\end{equation}
+\end{cor}
+\begin{proof}
+Here \(B=\lambda C\), so \(R_0=\lambda\) is admissible. The weighted matrix \(Y=\sqrt{q/V}\,\lambda C\) has \(V-1\) equal positive singular values. Apply Theorem~\ref{thm:spectral} with \(k=w+1\).
+\end{proof}
+The exact width calculation is specific to this family. Many distinct distributions can fit in a small logit subspace. Their number alone gives no general width formula.
+
+
+\startpage
+\section{A ten-trillion-scale construction}\label{sec:trillion}
+We use the same number in two separate roles. A model has \(10^{13}\) stored parameters. A conditional frequency table has \(10^{13}\) scored next-token targets. Neither quantity specifies how many training examples an optimizer needs. We evaluate the table analytically. No model at this scale was trained.
+\subsection{Counting parameters and arithmetic}
+For a tied-embedding transformer with learned positions, bias-free linear maps, two affine LayerNorms per block and a final LayerNorm, the number of parameters is
+\begin{equation}
+ P_{\rm model}(x)=x(12Lx+V+T_{\max}+4L+2).
+\end{equation}
+Choose \(D=50{,}000\), \(w=12{,}500\), \(L=333\), \(V=20{,}000\) and \(T_{\max}=178{,}666\). This choice makes \(P_{\rm model}(D)=10^{13}\) exactly. A width-\(w\) subnetwork has \(626{,}875{,}000{,}000\) active parameters. The active count excludes the dormant bank and optimizer state. The large position table was chosen to make the parameter total exact.
+
+At \(T=4{,}096\), Equation~\eqref{eq:cost} gives 60,764,380,800,000 and 3,952,345,200,000 matrix FLOPs per token, respectively. Their ratio is \(15.37426\) to five decimals. To achieve \(5.13\times\) at matched loss, the narrow run must use at most about \(2.997\) times the dense token count. To achieve \(1{,}000\times\) against a run processing ten trillion tokens it could use at most 153,742,595,155 tokens under this convention. These are requirements for a hypothetical training run.
+\subsection{Equal counts and different attainable losses}
+Each of the 20,000 contexts appears 500 million times. Table~\ref{tab:cases} gives counts \emph{per output symbol}. In each row the same-group count appears \(g\) times and the other count \(V-g\) times. Dividing by 500 million yields \(p\) and \(q\).
+\begin{exhibit}{Two synthetic sources at the threshold of 2.30 nats per token.\label{tab:cases}}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrr@{}}
+\toprule
+Source & \(g\) & Same group & Other & Dense optimum & Width 12,500\\
+\midrule
+Paired & 2 & 217,003,300 & 3,300 & 2.298923489 & 2.298923489\\
+Individual & 1 & 407,984,601 & 4,601 & 2.299988371 & \(\ge 2.300024224\)\\
+\bottomrule
+\end{tabular*}
+\note{Optima are rounded. The lower bound is rounded down. The score refers to single-symbol contexts. The illustrative 4,096-token compute calculation is separate.}
+\end{exhibit}
+For paired symbols, \(M=10{,}000\) and both widths attain \(H\) by Proposition~\ref{prop:exact}. For individual symbols, \(p=0.815969202\), \(q=0.000009202\) and \(V-w-2=7{,}498\). Corollary~\ref{cor:single} adds at least \(0.00003585312\) nats, enough to exceed the target. The small separation was chosen to test a logical guarantee. It has no claimed practical magnitude for natural text.
+
+Both tables define stationary Markov sources with uniform marginal symbols. For longer histories, average hidden states conditional on the last symbol. The head maps that average to the conditional mean logits. Conditional on the last symbol, earlier history provides no new label information. Convexity of cross-entropy in logits and Jensen's inequality therefore extend the lower bound to expected loss on fresh histories.
+\startpage
+\section{Experimental methodology}\label{sec:method}
+\subsection{Corpus, model and optimization}
+We adapted the character-level nanoGPT design \cite{karpathy} to a small causal transformer \cite{vaswani}. Tiny Shakespeare contains 1,115,394 characters and 65 distinct symbols. The first 1,003,854 characters form the training split. Of the remaining 111,540 characters, non-overlapping windows provide 111,488 next-character targets. A fixed sample of 64 windows drawn with seed 123 gives 4,096 targets for monitoring. This sample belongs to the validation suffix. We use no separate test set.
+
+All models have two pre-normalized blocks, four attention heads, learned positions, context length 64, tied token embeddings, a fourfold GELU feedforward expansion, and no dropout or linear biases. Each full run starts from random initialization and takes 1,200 AdamW updates \cite{adamw}. An update samples eight sequences, giving 512 predictions per update and 614,400 per run. The three seeds (42, 43 and 44) index matched minibatch streams. At the same width and seed every policy starts with identical live weights. Appendix~\ref{sec:details} specifies the optimizer and evaluation schedule.
+\subsection{Training policies}
+The dense reference uses width 512. Fixed controls use \(w\in\{16,32,64,128,256\}\). Each shifting run physically packs width \(w\) for forward and backward execution. A shared index set selects the residual channels, attention projections, embeddings, normalization parameters and the corresponding four replicated groups in the feedforward expansion. The bank stores weights and both Adam moments at width 512. Inactive entries stay frozen. On reactivation they use the current global step for bias correction.
+
+Every 100 updates, after validation and except at termination, each head replaces \(\lceil (w/4)/8\rceil\) channels. Replacements come uniformly from the inactive positions in that head, excluding the outgoing positions. The \emph{random} policy chooses the retirees uniformly. The \emph{adaptive} policy retires the smallest scores in each head, using the clipped gradient \(G_t\) of the tied embedding,
+\begin{equation}\label{eq:ema}
+ s_{j,t}=0.9s_{j,t-1}+0.1\sum_{v=1}^{65}(G_t)_{vj}^2.
+\end{equation}
+Scores reset to zero after a switch. No validation loss, full-width gradient or future batch informs the decision. The deployed predictor uses only its final active network.
+\subsection{Comparisons and stopping rule}
+The original design has 22 settings per seed. It includes the dense reference, five fixed settings, ten switching settings, and six extra runs per seed at width 16 with exchange intervals 1, 10 or 1,000. The primary target of 2.30 nats per character was recorded locally before training, without an external preregistration. We record the first scheduled observation at or below the target. We report medians of paired cost ratios only for settings that succeed on all seeds. The stricter target, switch interventions and six additional retention controls are follow-up analyses.
+
+We also recorded targets of 3.00, 2.50 and 2.00 and the final monitored loss of each dense reference. Every reported ratio uses the same loss criterion for both policies in its pair. Settings without a crossing by the end of the run are right-censored. We retain their losses and omit a ratio.
+
+We also timed training including exchanges and optimizer steps, excluding validation and offline audits. At 2.30 the median elapsed-time ratios were \(3.11\times\) for adaptive width 128 and \(4.07\times\) for fixed width 64. Concurrent CPU jobs shared the host. These timings do not estimate accelerator throughput.
+\startpage
+\section{Results}\label{sec:results}
+\subsection{A smaller fixed model used the fewest FLOPs at 2.30}
+The baseline reached the threshold at updates 250, 250 and 225. Adaptive width 128 needed 675, 725 and 800 updates. Its \(14.86\times\) per-token arithmetic advantage paid for the extra training and left a median \(5.13\times\) saving. Fixed width 128 reached the threshold earlier on every seed. Fixed width 64 gave the best successful median ratio among the original settings.
+\begin{exhibit}{First crossings and terminal validation scores in the primary sweep.\label{tab:main}}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrr@{}}
+\toprule
+Policy & Width & Crossings & Median step & FLOP ratio & Final loss\\
+\midrule
+Dense &512&3/3&250&\(1.00\times\)&1.9031\\
+Fixed &256&3/3&350&\(2.79\times\)&1.9288\\
+Adaptive &256&3/3&375&\(2.44\times\)&1.9650\\
+Random &128&3/3&800&\(4.25\times\)&2.2619\\
+Adaptive &128&3/3&725&\(5.13\times\)&2.1799\\
+Fixed &128&3/3&650&\(5.31\times\)&2.1212\\
+Adaptive &64&1/3&---&---&2.2972\\
+Fixed &64&3/3&1,100&\(11.81\times\)&2.2732\\
+Fixed &32&0/3&---&---&2.3900\\
+Fixed &16&0/3&---&---&2.4503\\
+\bottomrule
+\end{tabular*}
+\note{Selected settings. Crossings use the monitoring sample. Final loss is the median on the full usable suffix after 1,200 updates. The samples overlap but differ, so a full-suffix median below 2.30 need not imply three crossings. Shifting rows use interval 100.}
+\end{exhibit}
+\fig{learning}{Median monitored loss across seeds versus estimated matrix FLOPs. Initial losses above the displayed range are clipped. The fixed width-64 model reaches 2.30 on a small budget. The wide model continues to a lower final loss.}{fig:learn}
+A stricter check required the narrow model to match the actual dense loss at its first crossing. Adaptive width 128 still saved \(4.18\times\) to \(5.31\times\), with median \(4.25\times\). Fixed width 128 saved a median \(5.15\times\). No narrow primary run matched its paired dense \emph{final} monitored loss at any logged checkpoint. The saving therefore depends on which level of quality is required.
+
+
+\startpage
+\subsection{What changes at a channel exchange?}\label{sec:fork}
+At interval 100, adaptive selection reduced full-suffix loss relative to random selection in all 15 pairs matched on width and seed. The median paired reduction was 0.131 nats per character. Fixed width finished below adaptive on 14 of 15. Different networks accumulate different histories, so these comparisons cannot isolate a single replacement decision.
+
+To isolate the immediate effect, we replayed the three adaptive width-128 trajectories. At each of their 11 switches, we held the pre-switch network, incoming bank coordinates and validation characters fixed. We applied the original decision, 16 random retirement sets and a retirement of the highest-scoring channels. We also kept the unchanged model as a reference. Each branch was scored before another training update. We restored the actual network after every comparison. Three separate replays of the random policy measured its own trajectory. All six replays reproduced the original training losses, channel histories, monitored losses and final suffix losses exactly.
+\subsection{A decomposition of the immediate penalty}
+For one held-out character let \(y\) be its one-hot vector, \(z\) the logits before replacement, \(d\) the change in logits and \(p,q\) the corresponding softmax distributions before and after. Direct subtraction gives
+\begin{equation}\label{eq:shock}
+ \ell(z+d,y)-\ell(z,y)=(p-y)^\top d+\KL(p\Vert q).
+\end{equation}
+Indeed, writing \(F(z)=\log\sum_j e^{z_j}\), the divergence equals \(F(z+d)-F(z)-p^\top d\), whereas the loss change replaces \(p\) by \(y\) in this expression. The identity holds for finite changes and remains exact after averaging.
+
+\fig{intervention}{Immediate loss change relative to no exchange. Each line averages three matched pre-switch networks per update. Shading spans the three seeds. At each network we average the 16 random draws before aggregation.}{fig:fork}
+The mean penalty was 0.00315 nats per character for adaptive removal, 0.09283 for random removal and 0.16977 for highest-score removal. The drop in mean KL divergence from 0.09167 to 0.00622 accounts for 95.3\% of the random--adaptive difference in Equation~\eqref{eq:shock}. Adaptive removal beat the random average at 32 of 33 switches and 515 of the 528 individual draws. It beat leaving the channels unchanged at only 12 of 33 switches. These are paired descriptive counts. The draws share checkpoints and training histories.
+
+At the first switch, adaptive and random retirements raised loss by 0.0273 and 0.0330 nats on average. By the last switch the corresponding changes were 0.0024 and 0.1677. The growing contrast suggests examining which channels remained in the model between decisions.
+\startpage
+\subsection{Most new channels survived only one interval}\label{sec:cohort}
+The scoring rule optimizes a precise historical objective. In a head with \(n\) channels, let \(A\) contain the \(m\) smallest scores. Replacing any retired channel outside \(A\) with a missing member of \(A\) weakly reduces the sum removed. Thus the policy maximizes retained score subject to the quota. Uniform removal keeps an expected \(1-m/n\) fraction of any fixed nonnegative score vector with positive sum.
+
+At width 128 the policy kept 98.31\% of historical score on average. At the same unswitched checkpoints we computed the next batch's tied-embedding gradient for diagnosis only. The retained channels contained 98.13\% of its energy on average, above the 87.5\% uniform expectation at all 33 checkpoints. This finding led us to inspect the ages of the channels being removed.
+
+Across the ten observable pairs of successive switches per seed, adaptive selection retired 478 of 480 newly admitted channels at the very next switch. Random selection retired 55 of 480. Of the 128 original channels, 111, 112 and 111 were active continuously under the adaptive policy. The corresponding counts under random turnover were 28, 31 and 31.
+\fig{retention}{Channel age and terminal loss. (A) Fraction of new admissions removed one exchange later. (B) Each dot is a seed, and lines span the observed range. A and R denote adaptive and random selection at the first switch. N always removes the newest cohort thereafter.}{fig:retention}
+\subsection{Six additional training runs}
+We tested an exploratory policy at width 128. It uses the original adaptive or random decision once, at step 100. At every later switch it replaces exactly the 16 most recent admissions. The other 112 channels remain active. No further gradient scoring is needed. Each paired run matched the original training losses through step 200, when the second decision occurred.
+
+After an adaptive first switch, this rule reproduced all three original crossing steps (675, 725 and 800). The largest absolute difference in final suffix loss was 0.000413 nats per character. After a random first switch, recycling the newest channels improved terminal loss on all three seeds relative to continued random turnover. The median fell from 2.2619 to 2.1486. The fixed model remained best at 2.1212. These six runs were designed after inspecting the earlier histories. They motivate an independent test of channel tenure.
+\startpage
+\section{Discussion}
+\subsection{Retaining information and recovering from disruption}
+A selection rule can protect existing predictions while learning little from the newly admitted channels. In these runs, 112 channels remained available immediately after the first swap. Repeated selection then largely protected those survivors. A random first choice followed by the same protection also performed well. This provides a simpler explanation for much of the observed advantage over repeated random replacement.
+
+To see how immediate disruption affects the final score, sum signed validation changes at switches into \(J_{\rm sw}\) and sum all loss decreases between switches into \(G\), including the first and last training intervals. Telescoping on the same monitoring panel gives
+\begin{equation}\label{eq:balance}
+ \ell_{\rm final}=\ell_{\rm initial}+J_{\rm sw}-G.
+\end{equation}
+For paired runs with common initial loss, the adaptive policy beats a fixed model exactly when \(G_{\rm adaptive}-G_{\rm fixed}>J_{\rm sw}\). The left side can be negative. At width 128, mean \(G\) was 2.0420 for adaptive and 2.0537 for fixed, while mean adaptive \(J_{\rm sw}\) was 0.0346. Repeated random replacement generated a much larger \(J_{\rm sw}=1.1575\). Its larger between-switch decrease of 3.0737 partly offset the disturbance. These sums describe changes on one monitoring panel. They do not measure generalization independently.
+\subsection{Two different kinds of gradient retention}
+A second experiment examined the \(512\)-wide reference gradients. We measured the best rank-16 left and right subspaces of each block matrix after observing the current gradient. We then measured how much current energy would have been captured using the previous update's subspaces. Appendix~\ref{sec:details} gives the projection argument and aggregation rule.
+\begin{exhibit}{Fraction of current dense matrix-gradient energy captured at rank 16.\label{tab:gradient}}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\toprule
+Basis used & Update 2 & Update 101 & Update 501 & Update 1,001\\
+\midrule
+Current gradient &98.82\%&93.78\%&83.56\%&81.59\%\\
+Previous gradient &82.10\%&38.27\%&21.57\%&16.14\%\\
+\bottomrule
+\end{tabular*}
+\note{Mean over three seeds at each sampled pair. The network weights and the minibatch both change across a pair. The measurements cannot separate those two sources of variation.}
+\end{exhibit}
+The high retention in Section~\ref{sec:cohort} concerns 112 of 128 embedding channels. The 16.14\% measurement concerns a rank-16 projection of dense block gradients. The model, tensors, dimension budget and choice of subspace differ. A high score on one diagnostic gives no guarantee on the other.
+\subsection{Why the thousandfold target failed}
+For width 16, the nominal ratio \(512^2/16^2=1{,}024\) counts only square products. Equation~\eqref{eq:cost} gives \(572.32\times\) per token, or \(689.9\times\) under triangular attention accounting. The full-square model would require at most 57.23\% as many updates as the baseline. The best observed loss within that budget was 2.7631. The triangular alternative yielded 2.7226. Both exceed 2.30.
+
+The winning prefix had not yet exchanged a channel. Among adaptive prefixes whose best score followed at least one exchange, the best full-square result was 2.7844. Counting the 135 entries as independent trials would overstate the evidence because the longer exchange schedules share initial predictions.
+
+
+\startpage
+\subsection{Limits of the evidence}
+The width-128 Shakespeare result does not test the rank obstruction in Section~\ref{sec:spectral}. With a 65-character alphabet, centered log probabilities have rank at most 64. The lower bound in Theorem~\ref{thm:spectral} is then zero for a width-128 head. The experiment tests optimization and turnover in a regime where the bound is silent. The synthetic example tests a representational limit in a deliberately different regime.
+
+The same numerical threshold also has different meanings across tokenizations. The two synthetic sources were constructed to straddle 2.30 nats per token. They address the existence of a general guarantee, with no estimate of how often a real corpus exhibits the obstruction. The theorem allows any training history ending in a single frozen affine head. Conditional mixtures, restoring a wide decoder at evaluation or routing through different output matrices can change the rank constraint and the accounting.
+
+The empirical study has only three seeds and one short-context corpus. Monitoring reused a validation sample, and selecting the best successful setting introduces selection bias. The first crossing can be transient. In seed 43 adaptive width 128 crossed 2.30 at update 725 and rose to 2.3045 at update 750. Width also determined the learning rate. Comparisons across widths therefore describe the specified training recipes. Within a width we held learning rate, initialization and token order fixed.
+\section{Future work}
+\textbf{Test the role of channel age.} The most informative next experiment would randomize the first set of survivors, then independently randomize the subsequent selection rule. Include a policy that never switches, a policy that preserves the first survivors and a policy that scores only channels of comparable tenure. Evaluate on new seeds and a second corpus with a locked test split. This design would separate protection of trained features from discovery of useful replacements.
+
+\textbf{Test a width prediction before training.} Generate sources with controlled group sizes and perturbations, compute the spectral bound from the known conditional law, and predict which widths cannot meet a specified tolerance. Measure the gap between the bound, the best fitted readout on fixed features and the trained network. For sampled text, quantify the sensitivity to smoothing before interpreting a singular-value tail.
+
+\textbf{Measure system cost.} Repeat the width sweep on a fixed accelerator with equal tuning budgets. Record device time, energy, memory traffic and the cost of storing dormant moments. Compare against fixed models at multiple sustained loss thresholds. A useful switching policy must recover its replacement costs and improve on the strongest fixed control.
+\section{Conclusion}
+Narrower matrix operations saved arithmetic at an intermediate validation target. Gradient-guided selection preserved predictions better than random turnover. The age controls show that retaining a stable set of channels reproduced the main adaptive result. At larger scales the decisive questions remain whether the decoder can express the required distribution and how much training reaches it. Parameter count and token count alone answer neither.
+\startpage
+\appendix
+\section{Experimental and mathematical checks}\label{sec:details}
+\subsection{Reproduction protocol}
+Each CPU job used PyTorch 2.7.1 in float32 with one thread. AdamW used \((\beta_1,\beta_2)=(0.9,0.95)\), matrix-only weight decay \(0.1\), global gradient clipping at norm one, 20 linear warm-up updates and cosine decay to one tenth of the peak rate \(0.0006\sqrt{512/w}\). Linear maps had no biases. We sampled sequences with replacement, used no dropout, and monitored steps 0, 1, 5, every tenth step through 100 and every 25th step thereafter. A switch at a measured step followed the measurement. We did not switch after update 1,200.
+\begin{exhibit}{Sensitivity to the definition of matched loss at width 128.\label{tab:strict}}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}rrrrrr@{}}
+\toprule
+Seed & Dense step & Dense loss & Adaptive step & Adaptive loss & FLOP ratio\\
+\midrule
+42 & 250 & 2.283394 & 700 & 2.278763 & \(5.31\times\)\\
+43 & 250 & 2.271238 & 875 & 2.260839 & \(4.25\times\)\\
+44 & 225 & 2.298301 & 800 & 2.286844 & \(4.18\times\)\\
+\bottomrule
+\end{tabular*}
+\note{For each seed, use the dense loss at the first crossing of 2.30 as the stricter target. Every later scheduled score on the corresponding adaptive run remained below this stricter target.}
+\end{exhibit}
+\subsection{Checking the thousandfold budget}
+With dense crossing step \(t_D\), check every integer update from zero through \(\lfloor t_D c(D)/(1000 c(w))\rfloor\). The recorded dense crossing is generous if an earlier unobserved crossing occurred. We replayed the original prefixes and added 72 settings only up to their affordable budgets. The full grid per threshold contains 15 fixed and 120 switching comparisons, covering five widths, three seeds, two retirement rules and periods 1, 10, 100 and 1,000. Some paths share all affordable updates. At 2.30 only 24 of 60 adaptive settings had time to use a switch. No comparison met the budget under either accounting convention. Triangular accounting replaces \(12LTx\) with \(6L(T+1)x\). Replayed losses matched all 1,431 overlapping scheduled measurements exactly.
+\subsection{Gradient projection and numerical checks}
+For any nonzero matrix gradient \(G\) and orthonormal \(r\)-column matrices \(U,V\),
+\[
+ \max_{U,V}\frac{\|U^\top GV\|_F^2}{\|G\|_F^2}
+ =\frac{\sum_{j\le r}\sigma_j(G)^2}{\sum_j\sigma_j(G)^2}.
+\]
+Left projection contracts the norm. Expanding \(\|GV\|_F^2\) in right singular vectors gives squared singular values weighted by numbers in \([0,1]\) summing to \(r\). Leading left and right vectors attain the bound. We summed squared energies over the twelve query, key, value, attention output and feedforward matrices before dividing. For an orthogonal projection \(\mathcal P\), \(\langle G,\mathcal P G\rangle=\|\mathcal P G\|_F^2\). The retained fraction therefore equals the fraction of first-order loss decrease for an infinitesimal projected gradient step at the same point. With an ideal \(1{,}024\times\) arithmetic ratio, a \(1{,}000\times\) gain in local decrease per FLOP would require at least \(1{,}000/1{,}024=97.65625\%\) retention. This local diagnostic imposes no universal limit on AdamW.
+
+The scale verifier uses exact fractions. Reduce \(x>0\) by powers of two and reciprocals to \([1,2]\). For \(t=(x-1)/(x+1)\), the first 32 terms of \(2\sum_{j\ge0}t^{2j+1}/(2j+1)\) bound \(\log x\) from below. The omitted sum is at most \(2t^{65}/[65(1-t^2)]\). This bounds both sides of the threshold in Table~\ref{tab:cases}.
+
+
+\startpage
+\section*{Data, code and authorship}
+\small
+The companion archive contains the article source, plotting scripts, training code, full-run traces, replay decisions, six additional control traces and the exact arithmetic verifier. The proof is written mathematics. The verifier checks its numerical inequalities. Tiny Shakespeare is distributed with the replication materials using the character data identified by Karpathy \cite{karpathy}.
+
+\textbf{Author}  \enspace kineteq.ai research. AI assistance was used for mathematical development, implementation, analysis and preparation of this preprint. The study makes no claim of independent peer review or priority.
+\normalsize
+\begingroup
+\renewcommand{\refname}{References}
+\fontsize{9.6pt}{11.4pt}\selectfont
+\begin{thebibliography}{99}
+\setlength{\itemsep}{3.4pt}
+\setlength{\parskip}{0pt}
+\bibitem{shademonograph} \textit{50 Shades Of AI: Information, access, and the cost of reasoning}. Unified research manuscript, 21 December 2026, chapters 6, 13, 17 and 24--29.
+\bibitem{intrinsic} C. Li, H. Farkhoor, R. Liu and J. Yosinski. Measuring the intrinsic dimension of objective landscapes. \textit{ICLR}, 2018. \arxiv{1804.08838}.
+\bibitem{trainbig} Z. Li, E. Wallace, S. Shen, K. Lin, K. Keutzer, D. Klein and J. Gonzalez. Train big, then compress: Rethinking model size for efficient training and inference of transformers. \href{https://proceedings.mlr.press/v119/li20m.html}{\textit{ICML}, PMLR 119, 5958--5968}, 2020.
+\bibitem{hoffmann} J. Hoffmann et al. An empirical analysis of compute-optimal large language model training. \href{https://proceedings.neurips.cc/paper_files/paper/2022/hash/c1e2faff6f588870935f114ebe04a3e5-Abstract-Conference.html}{\textit{NeurIPS} 35}, 2022.
+\bibitem{slim} J. Yu, L. Yang, N. Xu, J. Yang and T. Huang. Slimmable neural networks. \textit{ICLR}, 2019. \arxiv{1812.08928}.
+\bibitem{dynabert} L. Hou, Z. Huang, L. Shang, X. Jiang, X. Chen and Q. Liu. DynaBERT: Dynamic BERT with adaptive width and depth. \textit{NeurIPS}, 2020. \arxiv{2004.04037}.
+\bibitem{est} H. Li, L. Chen, D. Ma, Z. Wu, S. Zhu and K. Yu. Evolving subnetwork training for large language models. \href{https://proceedings.mlr.press/v235/li24k.html}{\textit{ICML}, PMLR 235, 27547--27562}, 2024.
+\bibitem{rigl} U. Evci, T. Gale, J. Menick, P. S. Castro and E. Elsen. Rigging the lottery: Making all tickets winners. \href{https://proceedings.mlr.press/v119/evci20a.html}{\textit{ICML}, PMLR 119, 2943--2952}, 2020.
+\bibitem{dietrich} A. Dietrich, F. Gressmann, D. Orr, I. Chelombiev, D. Justus and C. Luschi. Towards structured dynamic sparse pre-training of BERT. Preprint, 2021. \arxiv{2108.06277}.
+\bibitem{galore} J. Zhao, Z. Zhang, B. Chen, Z. Wang, A. Anandkumar and Y. Tian. GaLore: Memory-efficient LLM training by gradient low-rank projection. \textit{ICML}, 2024. \arxiv{2403.03507}.
+\bibitem{yang} Z. Yang, Z. Dai, R. Salakhutdinov and W. W. Cohen. Breaking the softmax bottleneck: A high-rank RNN language model. \textit{ICLR}, 2018. \arxiv{1711.03953}.
+\bibitem{ganea} O. Ganea, S. Gelly, G. Bécigneul and A. Severyn. Breaking the softmax bottleneck via learnable monotonic pointwise non-linearities. \href{https://proceedings.mlr.press/v97/ganea19a.html}{\textit{ICML}, PMLR 97, 2073--2082}, 2019.
+\bibitem{godey} N. Godey, É. de la Clergerie and B. Sagot. Why do small language models underperform? Studying language model saturation via the softmax bottleneck. 2024. \arxiv{2404.07647}.
+\bibitem{nebli} A. Nebli, H. Saadatdoorabi, C. Keibel and K. Yam. The quantum shortcut: Complex phase-state dynamics reduce the optimization steps of sequence models. Preprint, 2026. \arxiv{2608.14691}.
+\bibitem{basri} R. Basri and D. Jacobs. The softmax bottleneck does not limit the probabilities of the most likely tokens. \href{https://proceedings.iclr.cc/paper_files/paper/2026/hash/d9b42c5f263a3f7486e50b84d6bbc0d3-Abstract-Conference.html}{\textit{ICLR}, 2026}.
+\bibitem{vaswani} A. Vaswani et al. Attention is all you need. \textit{NeurIPS}, 2017. \arxiv{1706.03762}.
+\bibitem{eckart} C. Eckart and G. Young. The approximation of one matrix by another of lower rank. \href{https://doi.org/10.1007/BF02288367}{\textit{Psychometrika} 1, 211--218}, 1936.
+\bibitem{layernorm} J. L. Ba, J. R. Kiros and G. E. Hinton. Layer normalization. Preprint, 2016. \arxiv{1607.06450}.
+\bibitem{press} O. Press and L. Wolf. Using the output embedding to improve language models. \textit{EACL}, 2017. \arxiv{1608.05859}.
+\bibitem{karpathy} A. Karpathy. \href{https://github.com/karpathy/nanoGPT}{nanoGPT}, \href{https://github.com/karpathy/nanoGPT/blob/master/data/shakespeare_char/prepare.py}{character preparation script} and \href{https://github.com/karpathy/char-rnn/tree/master/data/tinyshakespeare}{Tiny Shakespeare corpus}. GitHub repositories, accessed 21 December 2026.
+\bibitem{adamw} I. Loshchilov and F. Hutter. Decoupled weight decay regularization. \textit{ICLR}, 2019. \arxiv{1711.05101}.
+\end{thebibliography}
+\endgroup
+\end{document}

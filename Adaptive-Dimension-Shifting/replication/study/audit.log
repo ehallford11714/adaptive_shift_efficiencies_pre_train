@@ -1,0 +1,38 @@
+16 adaptive 1 2.5115 0 
+16 adaptive 10 2.4936 0 
+16 adaptive 100 2.4935 0 
+16 adaptive 1000 2.5344 0 
+16 fixed 0 2.4503 0 
+16 random 1 3.4523 0 
+16 random 10 3.2688 0 
+16 random 100 3.0426 0 
+16 random 1000 2.5392 0 
+32 adaptive 100 2.3981 0 
+32 fixed 0 2.39 0 
+32 random 100 2.5329 0 
+64 adaptive 100 2.2972 1 
+64 fixed 0 2.2732 3 11.808667556367212
+64 random 100 2.4348 0 
+128 adaptive 100 2.1799 3 5.125766029452118
+128 fixed 0 2.1212 3 5.308829101932551
+128 random 100 2.2619 3 4.2470632815460405
+256 adaptive 100 1.965 3 2.437935034802784
+256 fixed 0 1.9288 3 2.786211468346039
+256 random 100 2.0614 3 2.437935034802784
+512 dense 0 1.9031 3 1.0
+Replayed validation points overlapping original grid 1431 max difference 0.0
+square 3.00 hits 0 of 135 smallest gap 0.9886074662208557
+square 2.50 hits 0 of 135 smallest gap 0.6084447503089905
+square 2.30 hits 0 of 135 smallest gap 0.46309883594512957
+square 2.00 hits 0 of 135 smallest gap 0.5603321194648743
+square dense-final hits 0 of 135 smallest gap 0.5925278961658478
+triangular 3.00 hits 0 of 135 smallest gap 0.9342422485351562
+triangular 2.50 hits 0 of 135 smallest gap 0.5066652894020081
+triangular 2.30 hits 0 of 135 smallest gap 0.4226195931434633
+triangular 2.00 hits 0 of 135 smallest gap 0.5416629314422607
+triangular dense-final hits 0 of 135 smallest gap 0.5764842331409454
+2 0.98819 0.82104
+101 0.93779 0.38267
+501 0.83558 0.21571
+1001 0.81586 0.16144
+all 0.89435 0.39521

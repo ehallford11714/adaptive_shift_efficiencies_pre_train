@@ -1,0 +1,11 @@
+test_analytic_spectrum (__main__.Tests.test_analytic_spectrum) ... ok
+test_bank_roundtrip (__main__.Tests.test_bank_roundtrip) ... ok
+test_count (__main__.Tests.test_count) ... ok
+test_future_tokens (__main__.Tests.test_future_tokens) ... ok
+test_opening (__main__.Tests.test_opening) ... ok
+test_split (__main__.Tests.test_split) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 14.140s
+
+OK

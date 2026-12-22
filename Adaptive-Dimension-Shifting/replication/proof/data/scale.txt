@@ -1,0 +1,14 @@
+Dense weights 10000000000000 Active weights 626875000000
+T 1 dense per token 59946199800000 active per token 3747799950000 ratio [15.995037248452, 15.995037248453]
+T 4096 dense per token 60764380800000 active per token 3952345200000 ratio [15.374259515590, 15.374259515591]
+Maximum whole narrow tokens for 1000x at 10T dense tokens 153742595155
+Maximum narrow/dense token ratio for 5.13x [2.996931679452, 2.996931679453]
+T 178666 dense per token 95643466800000 active per token 12672116700000 ratio [7.547552556866, 7.547552556867]
+group size 2 major count per token 217003300 other count 3300
+entropy [2.298923489197, 2.298923489198]
+group size 1 major count per token 407984601 other count 4601
+entropy [2.299988371241, 2.299988371242]
+log ratio [11.392711038853, 11.392711038854]
+KL bound [0.000035853123, 0.000035853124]
+bound on narrow loss [2.300024224364, 2.300024224365]
+Arithmetic assertions passed.
