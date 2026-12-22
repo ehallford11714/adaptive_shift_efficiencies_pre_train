@@ -1,0 +1,1373 @@
+% Shade Theory | research manuscript 0.4 | build with tectonic Shade-Theory.tex
+% This file contains the figures, cross-references, and bibliography.
+% Keep the semantic labels when revising. Paired project: Shade-Theory-Lean.zip
+\documentclass[11pt,letterpaper]{article}
+\usepackage[letterpaper,left=1.04in,right=1.04in,top=0.98in,bottom=0.95in,headheight=16pt,headsep=18pt,footskip=30pt]{geometry}
+\usepackage{amsmath,amssymb,booktabs,fontspec,amsthm}
+\IfFontExistsTF{Liberation Serif}{\setmainfont{Liberation Serif}[Scale=1.055]}{\setmainfont{Latin Modern Roman}}
+\IfFontExistsTF{IBM Plex Sans}{\setsansfont{IBM Plex Sans}[Scale=0.93]}{\setsansfont{Latin Modern Sans}}
+\usepackage{tikz,array,fancyhdr,hyperref}
+\definecolor{ink}{HTML}{142F45}
+\definecolor{teal}{HTML}{006D67}
+\definecolor{rust}{HTML}{A54322}
+\definecolor{muted}{HTML}{455E74}
+\definecolor{rulegray}{HTML}{C4D5DB}
+\hypersetup{colorlinks=true,linkcolor=teal,urlcolor=teal,citecolor=teal,
+pdftitle={Shade Theory | Information, learning and the cost of reasoning},
+pdfauthor={Shade Theory research project},pdfsubject={Accessibility and transformation costs in representation learning}}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\A}{\mathcal A}
+\newcommand{\F}{\mathcal F}
+\newcommand{\G}{\mathcal G}
+\newcommand{\De}{\mathcal D}
+\newcommand{\U}{\mathcal U}
+\newcommand{\Lip}{\operatorname{Lip}}
+\newcommand{\KL}{D_{\mathrm{KL}}}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\abs}[1]{\lvert#1\rvert}
+\newcommand{\norm}[1]{\lVert#1\rVert}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\code}[1]{{\small\ttfamily\detokenize{#1}}}
+\newcommand{\doi}[2]{\href{https://doi.org/#1}{#2}}
+\newcommand{\paper}[2]{\href{https://arxiv.org/abs/#1}{#2}}
+\newcommand{\lead}[1]{\par\smallskip\noindent{\bfseries\color{teal}#1.}\enspace}
+\newcommand{\kword}[1]{{\sffamily\bfseries\footnotesize\color{teal}#1}}
+\newtheoremstyle{result}{8pt}{5pt}{\normalfont}{}{\bfseries\color{teal}}{.}{0.48em}{}
+\theoremstyle{result}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{definition}[theorem]{Definition}
+\setlength{\parskip}{3pt plus 1pt minus 0.5pt}\setlength{\parindent}{1.35em}
+\setlength{\emergencystretch}{1.6em}
+\setlength{\textfloatsep}{13pt plus 3pt minus 2pt}
+\renewcommand{\arraystretch}{1.18}
+\linespread{1.04}\raggedbottom
+\clubpenalty=8000\widowpenalty=8000\displaywidowpenalty=8000
+\pagestyle{fancy}\fancyhf{}
+\renewcommand{\sectionmark}[1]{\markboth{#1}{}}
+\fancyhead[L]{\sffamily\bfseries\footnotesize\color{teal}SHADE THEORY}
+\fancyhead[R]{\sffamily\footnotesize\color{muted}\nouppercase{\leftmark}}
+\fancyfoot[L]{\sffamily\footnotesize\color{muted}Research manuscript\enspace\textperiodcentered\enspace 0.4\enspace\textperiodcentered\enspace 20 December 2026}
+\fancyfoot[R]{\sffamily\bfseries\small\color{teal}\thepage}
+\renewcommand{\headrulewidth}{0.32pt}
+\fancypagestyle{opening}{\fancyhead{}\renewcommand{\headrulewidth}{0pt}}
+\begin{document}
+\color{ink}\thispagestyle{opening}
+\pdfbookmark[0]{Shade Theory}{front}
+\noindent\kword{INFORMATION THEORY\quad / \quad ARTIFICIAL INTELLIGENCE}\par
+\vspace{5pt}
+{\noindent\fontsize{32}{36}\selectfont\bfseries Shade Theory\par}
+{\noindent\fontsize{17}{22}\selectfont\color{teal}Information, learning and the cost of reasoning\par}
+\vspace{6pt}
+{\noindent\sffamily\small Research concept by Ephraim Hallford\par}
+\vspace{4pt}
+{\color{rulegray}\noindent\rule{\linewidth}{0.8pt}\par}
+\begingroup\small
+\noindent\kword{ABSTRACT}\quad
+How much can a learner improve a prediction without acquiring new evidence? We study a finite source through deterministic readings, called shades, and compare the tasks that restricted decoders can perform. Under log loss, improvement separates into information acquired, information discarded, change in approximation to the posterior and change in fitting error. An observation transcript bounds the net benefit of repeated reasoning. For scalar unit-Lipschitz predictions under uniform loss, the largest change in optimal error equals half the maximum change of aligned pairwise distance. We prove that this quantity is also the minimum worst-case displacement between isometric copies. Starting from distance coordinates, a single deterministic trajectory with displacement at most \(b\) per step optimally improves every task by up to \(kb\) after \(k\) steps, subject to the ambiguity of the original reading. We derive the sharp mean price of this guarantee, solve a quadratic learning problem and characterize when further reasoning justifies its cost. In a digit-classification study, training improved held-out parity log loss yet worsened a scale-normalized worst-case guarantee. Fixing the original distance scale reversed the latter effect. Lean proofs and reproducible calculations accompany the analysis.\par
+
+\smallskip\noindent\kword{KEYWORDS}\quad usable information, representation learning, Lipschitz prediction, optimal stopping, artificial intelligence, learning dynamics
+
+\par\endgroup
+\section{Introduction}\label{sec:intro}
+A painter gives two students the same four swatches. The first student learns a numerical code for every color. The second learns which two colors belong together. When the task is to reproduce an individual swatch, the detailed code wins. When the task is to predict a property with a straight line fitted to the code, the grouping can win. Now allow a student to redraw the chart. How far must the colors move before a specified prediction becomes possible? When is another revision worth its cost?
+
+The same questions arise in artificial intelligence. A hidden layer may preserve a feature that a simple classifier cannot read. A reasoning step may make evidence already in context easier to use. A retrieval action may supply evidence that was unavailable to the model. Training may improve a predictor while leaving its input representation fixed. A fall in prediction loss alone cannot distinguish these mechanisms.
+
+Shannon entropy quantifies uncertainty under a source distribution \cite{shannon,cover}. The partition induced by a deterministic observation identifies the distinctions it preserves \cite{lattice}. The predictions that a restricted observer can extract also depend on the arrangement of the observed values and on the observer's capabilities \cite{xu}. We study all three descriptions on a common population. A \emph{shade} is a reading with specified structure on its observed values. Its accessibility is assessed through the best attainable error for a task, a decoder class and a loss. The term is always relative to these choices.
+
+Our central question is dynamic. \emph{Given the information currently available to a system, which prediction improvements can it achieve by changing its representation, what do they cost, and when should it seek new evidence or stop?} We first need the static inverse problem. What properties of a representation can be inferred from the errors it permits? The answer supplies a way to measure change that has an operational meaning for the observer.
+
+\subsection{A four-state experiment}\label{sec:experiment}
+Let the four states be equally likely. Consider two readings \(p,r\) and a target \(q\) as in Table~\ref{tab:four}. A third reading \(z\) reports the numerical value of \(q\) itself. It serves as a control for a change of coordinates. Throughout, a task specifies the response desired at each state, and a decoder receives only the reading.
+\begin{table}[ht]
+\centering
+\caption{The same source under three encodings. The last entry averages the squared residuals of the best affine prediction of \(q\) from each row.}\label{tab:four}
+\smallskip
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+Reading & \(x_1\) & \(x_2\) & \(x_3\) & \(x_4\) & Entropy in bits & Affine error\\
+\midrule
+Ordered \(p\) & \(0\)& \(1/3\)&\(2/3\)&\(1\)&2&\(1/20\)\\
+Grouped \(r\) & \(0\)&\(1\)&\(0\)&\(1\)&1&\(1/36\)\\
+Reordered \(z=q\) & \(0\)&\(2/3\)&\(1/3\)&\(1\)&2&\(0\)\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The ordered and reordered readings are bijective recodings. They carry the same information about every target. Yet a line can interpolate the reordered reading exactly and misses the two middle values of the ordered reading. The grouped reading sacrifices a distinction inside each pair. In return, a line can recover both group means. Section~\ref{sec:four} derives the errors and shows how their ordering changes under a different decoder constraint.
+
+A single example cannot tell us whether a change of coordinates will help on the next task. To make a statement that survives a change of target, we compare two readings simultaneously on every task in a specified family. We retain the state labels so that two readings are always evaluated on the same individuals. This alignment is essential even when their distributions agree.
+
+\subsection{Results and organization}
+Two observers can disagree about a representation even when they agree on every recorded symbol. Sections~\ref{sec:model}--\ref{sec:transfer} identify the relevant distinctions and characterize transfer under a slope constraint. Theorem~\ref{thm:gap} recovers scaled pairwise distances from real-valued tasks. Section~\ref{sec:alphabet} shows what survives a restricted response alphabet. Binary tasks recover a single-linkage hierarchy. A finite grid recovers a family of shortest-path matrices with a sharp ambiguity bound. Sections~\ref{sec:stat}--\ref{sec:analysis} develop expected loss, finite examples and continuous calibration.
+
+The dynamic development starts in Section~\ref{sec:balance}. Under logarithmic loss, the change in fitted prediction quality splits into evidence acquired, predictive information lost, change in decoder approximation, and change in fitting error. A bound based on the whole observation history controls repeated use of the same evidence.
+
+Sections~\ref{sec:path} and~\ref{sec:frontier} give two complementary cost results. With endpoint coordinates free to vary isometrically, the least worst-case movement required to transform one reading into another equals the largest absolute change in a task's optimal error. With a prescribed movement budget, a single construction attains the best error simultaneously for all scalar tasks. The mean cost of that universal guarantee depends on the most probable label.
+
+Section~\ref{sec:learning} solves a population learning problem with a quadratic charge on feature updates. Section~\ref{sec:reasoning} treats reasoning as a sequence of optional actions with a terminal prediction loss. Section~\ref{sec:digits} then compares two operational measures of accessibility during training of a small neural network. The experiment illustrates the role of the observer and of the distance scale.
+
+\section{Relation to prior work}\label{sec:related}
+\subsection{The amount of information and the distinctions it preserves}
+Shannon's coding theory asks how uncertainty constrains the efficient description and transmission of symbols \cite{shannon}. For a deterministic observation \(P\) of a finite source \(X\), the information it carries about the source is \(I(X;P)=H(P)\). This number can be the same for two observations that answer disjoint questions. Shannon's lattice theory \cite{lattice} gives the complementary description by partitions. Taking two readings together forms their common refinement. The finest information they can each determine separately is obtained by closing the union of their equivalence relations under transitivity. These operations retain the identity of the grouped states.
+
+Blackwell compared statistical experiments by the decisions they support \cite{blackwell}. For deterministic observations, if one reading factors through another, the observer can reproduce the coarser experiment before choosing an action. The more general statistical theory permits randomized channels and decision rules. Work on deficiency and feature learning applies this principle to reconstruction and transferable decision performance \cite{deficiency}. Our deterministic formulation fixes the correspondence of the states, a response metric, and two decoder families. This gives a narrower comparison in which one can calculate the exact cost of transferring predictions.
+
+\subsection{Prediction under restrictions}
+The information bottleneck trades compression of an input against information retained about a target \cite{ib}. Once a representation has been selected, a different question arises. How much of that retained information can a particular predictor use? Xu et al.\ \cite{xu} formalized a gain in predictive log loss relative to a predictor with no input. Their formulation permits accessible information to increase under processing when the decoder family is restricted. The decodable information bottleneck incorporates the decoder into representation selection \cite{dib}. Conditional probing asks what a representation contributes beyond a specified baseline \cite{hewitt}.
+
+Two applications make the choice of observer concrete. Ethayarajh, Choi and Swayamdipta \cite{pvi} use pointwise \(\mathcal V\)-information to ask which individual examples are difficult for a predictive family. Lu et al.\ \cite{observer} study image quality for a specified task and a constrained observer. The latter perspective is close to the original color analogy. A rendering can make a chosen feature more accessible to the observer even if it removes distinctions elsewhere in the image. The pointwise approach varies the example, and the imaging application specifies a task. We hold the state correspondence fixed and compare an entire set of target functions.
+
+These distinctions affect the interpretation of Table~\ref{tab:four}. The improvement from grouping is possible because the affine family on \(p\) cannot implement every affine function of the grouped value. The example is a squared-loss instance of a familiar phenomenon. Our geometric results ask how much of the underlying arrangement can be recovered from many such comparisons.
+
+\subsection{Approximation, observables and clustering}
+For a fixed decoder family, optimal uniform loss is distance to a subset of a function space. The relation between distance functions and Hausdorff distance is classical \cite[Example 4.13]{rock}. McShane's extension construction \cite{mcshane} supplies the cones used to interpolate scalar Lipschitz predictions. Related noisy interpolation formulas occur in set-membership regression \cite[Lemma II.4]{calliess}. We use these constructions with a prescribed slope and allow several states to share a reading.
+
+In metric measure geometry, observable distance compares families of scalar Lipschitz functions after parametrizing the underlying spaces, using convergence in measure \cite[Definition 2.14]{kazukawa}. Here the correspondence is fixed in advance and the norm is uniform. Even a state of very small positive probability can determine the answer. For binary tasks the comparison reduces to the chain distance of single-linkage clustering \cite{carlsson}. With more levels, sums of integer edge bounds enter through classical difference constraints \cite{mit}. The change of alphabet thus connects two familiar path constructions to one prediction problem.
+
+\subsection{Statistical risks and the scope of the contribution}
+The conditional mean minimizes squared error, a special case of the Bregman prediction principle \cite{banerjee}. The logarithmic score is strictly proper and its regret is relative entropy \cite{gneiting}. We use these established decompositions to specify exactly how much approximation error can offset a gain from refinement. The entropy estimate for squared loss employs a linear bound between entropy and the index of coincidence \cite{harre}. Fano's inequality and the Hellman--Raviv bound supply the corresponding context for classification \cite{cover,hellman}.
+
+\subsection{Representation learning as a path}
+A network can be described by a path of representations. Lange et al.\ \cite{lange} study layerwise paths, lengths and directions using a metric on representations. Finlay et al.\ \cite{finlay} regularize the kinetics and Jacobians of neural differential equations. At the level of metric spaces, Chowdhury and Mémoli \cite{gh} construct geodesics from optimal correspondences. Our correspondence is the identity on a labeled population. We charge for changes in the distances between those same examples and connect this charge to the worst change of a specified decoder's performance. The distinction between an arbitrary path and one that a sequence of deterministic updates can realize is central.
+
+In a deterministic network, a finite data set may have a distinct hidden vector for every input. Its empirical partition then remains discrete, even where visually meaningful clusters emerge \cite{goldfeld}. A probe measures what a particular observer can recover. Elazar et al.\ \cite{amnesic} show why behavioral effects of intervening on representations require separate investigation. Recent work by Kim et al.\ \cite{kim} applies usable-information comparisons to intermediate layers of language models. We study differences in optimal risks across successive states and distinguish these from the measured losses of fitted probes.
+
+\subsection{Acquisition, computation and the decision to stop}
+Covert et al.\ \cite{covert} and Gadgil et al.\ \cite{gadgil} study which observation to acquire next using conditional mutual information. In recurrent-depth language models, a different operation applies additional transformations in latent space \cite{geiping}. Both can improve a final answer. They need different accounting because only the former necessarily offers an opportunity to observe previously unavailable data.
+
+Dynamic programming supplies the recursion for optional computation \cite{bertsekas}. The metareasoning literature explicitly values computations by their expected contribution to later decisions \cite{hay}. We use those results with a terminal risk determined by a decoder and derive limits from the information available to a continuation. The quadratic learning model is related to proximal minimization \cite{proximal}. Its exact formula relies on a freely adjustable scalar response on each observed label.
+
+The contributions we examine most closely are the connection between task error and the cost of an aligned deterministic path, the simultaneous error frontier under movement limits, and its sharp average price under a source law. These statements combine established mathematical ingredients. An exhaustive priority claim would require comparison across several literatures and is outside the scope of this article.
+
+\section{Readings, content and access}\label{sec:model}
+Let \(\Omega\) be a nonempty finite set of states, and let \(X\) take value \(x\) with probability \(w_x\). We assume \(w_x>0\) and \(\sum_x w_x=1\) unless a result specifies otherwise. Write \(P=p(X)\), \(R=r(X)\) and \(Y=q(X)\). Capital letters denote random variables, and lower-case letters denote their defining maps. Logarithms are natural. Dividing a value in nats by \(\log 2\) converts it to bits.
+
+\begin{definition}[Shade and prediction problem]\label{def:shade}
+A shade on \(\Omega\) is a reading \(p:\Omega\to A\) together with specified structure on the observed image \(A_p=p(\Omega)\). A task is a function \(q:\Omega\to B\). A prediction problem specifies a family \(\F\) of decoders \(g:A_p\to B\), a loss, and a rule for aggregating loss over \(\Omega\).
+\end{definition}
+
+We use only the structure required in each problem. Equality of labels suffices for exact recovery. A metric makes a slope bound meaningful. For affine prediction the coordinates lie in a vector space and the decoder is the restriction of an affine map. We can keep the same reading and change the decoder to investigate how a different observer uses its information.
+
+\subsection{What a reading determines}
+The fiber \(p^{-1}(a)\) consists of the states that produce the same observed value \(a\). Write \(p\succeq r\) if every fiber of \(p\) lies in a fiber of \(r\). This is the refinement order on the induced partitions. For \(a\in A_p\), define
+\[
+  M_a=\sum_{p(x)=a}w_x,\qquad
+  \pi_a(y)=\frac{\sum_{p(x)=a,\,q(x)=y} w_x}{M_a}.
+\]
+For a probability vector \(s\), put \(H(s)=-\sum_i s_i\log s_i\), with \(0\log 0=0\). Then
+\begin{equation}\label{eq:content}
+ H(P)=H((M_a)_a),\qquad H(Y\mid P)=\sum_a M_a H(\pi_a),\qquad
+ I(Y;P)=H(Y)-H(Y\mid P).
+\end{equation}
+We call \(H(P)\) the \emph{content} of a deterministic reading and \(I(Y;P)\) its information about the target. The content identity follows from \(H(P\mid X)=0\). Neither quantity involves a decoder.
+
+\begin{proposition}[Transfer between readings]\label{prop:factor}
+The following conditions are equivalent.
+\begin{enumerate}
+\setlength{\itemsep}{0pt}
+\item \(p\succeq r\).
+\item There is a unique map \(T:A_p\to A_r\) such that \(r=T\circ p\).
+\item \(H(R\mid P)=0\).
+\end{enumerate}
+If these hold, \(H(P)-H(R)=H(P\mid R)\). This difference vanishes precisely when \(T\) is a bijection of the images.
+\end{proposition}
+\begin{proof}
+Set \(T(a)=r(x)\) for any \(x\) with \(p(x)=a\). Refinement makes the choice immaterial, and surjectivity onto the image gives uniqueness. A factor map is constant on every fiber of \(p\) after composition with \(p\). A probability vector has zero entropy exactly when it is concentrated at one point. Full support makes this equivalent to constancy of \(r\) on each fiber. The chain rule follows by writing a joint mass as a marginal times a conditional mass and splitting the logarithm. Applying it in both orders to \((P,R)\) proves the last assertions.
+\end{proof}
+
+The image restriction matters. No value of \(T\) away from observed inputs is identified by this argument. If some states have zero mass, the entropy criterion applies only on the support. A worst-case loss evaluated on all states can still see an omitted state.
+
+Equally informative readings in the sense of entropy can generate different partitions. For the four states in Table~\ref{tab:four}, take \(b=(0,0,1,1)\). Both \(b\) and \(r\) have entropy \(\log 2\). The pair \((b,r)\) takes all four values with equal probability, so
+\(H(b(X)\mid R)=H(R\mid b(X))=\log 2\). Each reading supplies one bit missing from the other.
+
+\subsection{Operations on readings}
+For two readings \(p,r\), the paired observation \(p\vee r=(p,r)\) is their least common refinement. Its content is
+\[
+ H(P,R)=H(P)+H(R\mid P)=H(P)+H(R)-I(P;R).
+\]
+For the common coarsening \(p\wedge r\), connect two states whenever either reading identifies them. The component label is determined by each reading. Every function determined by both is constant along every edge, and therefore on every component. This proves the universal property of the common coarsening \cite{lattice}. It also gives \(H((p\wedge r)(X))\le I(P;R)\) by data processing. Equality can fail. For uniform weights on four states, \(p=(0,0,1,1)\) and \(r=(0,1,1,1)\) generate a connected graph. Their mutual information is positive because the joint outcome \((1,0)\) is absent while both marginals assign positive probability to the respective symbols.
+
+A proposed operation on colors also has to respect indistinguishability. For a binary operation \(u\) on \(\Omega\), an induced operation \(\bar u\) on the image must satisfy \(\bar u(p(x),p(y))=p(u(x,y))\). It exists exactly when replacing either input by a member of its fiber leaves the output fiber unchanged. This is the usual congruence criterion \cite{burris}. Pairing, coarsening and applying a compatible operation generally change the geometry of a reading. The next comparison tests their effect on decoding.
+
+\subsection{Accessibility as distance to a family}
+Let \(B\) be a metric response space. The set of achievable predictions, also called the trace of the decoder family on the source, is
+\[
+ \A(p,\F)=\{g\circ p:g\in\F\},\qquad
+ e_{p,\F}(q)=\inf_{f\in\A(p,\F)}d_\infty(q,f),\qquad
+ d_\infty(q,f)=\max_{x\in\Omega}d_B(q(x),f(x)).
+\]
+We assume nonempty families. The function \(q\mapsto e_{p,\F}(q)\) on a specified task set is its \emph{error profile}. Smaller error means better access under that loss. Zero error means membership in the closure of the trace. Exact decoding additionally requires an attaining function.
+
+\begin{theorem}[Comparison by simulation]\label{thm:simulation}
+For any two nonempty decoder families and \(\eta\ge0\),
+\begin{align*}
+ &e_{p,\F}(q)\le e_{r,\G}(q)+\eta\quad\text{for all }q:\Omega\to B\\
+ &\hspace{30mm}\Longleftrightarrow\quad
+ e_{p,\F}(g\circ r)\le\eta\quad\text{for all }g\in\G .
+\end{align*}
+The least two-sided tolerance, allowing \(+\infty\), is the Hausdorff distance between the closures of the two traces.
+\end{theorem}
+\begin{proof}
+Taking \(q=g\circ r\) proves necessity. For the reverse implication, the triangle inequality gives \(e_{p,\F}(q)\le d_\infty(q,g\circ r)+e_{p,\F}(g\circ r)\). Take the infimum over \(g\). The least directed tolerance is the supremum of distances from one trace to the other. Taking both directions gives the stated Hausdorff distance \cite{rock}.
+\end{proof}
+
+If \(r=T\circ p\) and \(g\circ T\in\F\) for every \(g\in\G\), the tolerance is zero. For unrestricted real decoders this condition reduces to refinement. Indeed, failure of refinement supplies a pair merged by \(p\) and separated by \(r\). An indicator of one of the two \(r\)-labels has zero error through \(r\) and error at least \(1/2\) through \(p\). For restricted decoders, the geometry determines whether the factor map can be used.
+
+\section{What real-valued tasks recover}\label{sec:real}
+Give \(A_p\) a metric \(d_A\). Its pullback \(d_p(x,y)=d_A(p(x),p(y))\) is a pseudometric. Distinct states can have distance zero. For \(K\ge0\), write \(D(x,y)=K d_p(x,y)\) and
+\[
+ e_D(q)=\inf_{g\in\Lip_K(A_p,\R)}\max_x\abs{q(x)-g(p(x))}.
+\]
+Use \(D'=L d_r\) for a second reading and budget \(L\ge0\). The scaled distances have the same units as the response. The response itself remains real even when a task is specified by discrete labels.
+
+\begin{lemma}[Best uniform prediction]\label{lem:cone}
+For every real task,
+\begin{equation}\label{eq:cone}
+ 2e_D(q)=\max_{x,y\in\Omega}\bigl(\abs{q(x)-q(y)}-D(x,y)\bigr).
+\end{equation}
+The infimum is attained.
+\end{lemma}
+\begin{proof}
+A prediction within \(\varepsilon\) of the task has \(\abs{q(x)-q(y)}\le 2\varepsilon+D(x,y)\). The right-hand side of \eqref{eq:cone} is nonnegative by the diagonal pairs. Let \(\varepsilon\) be half that maximum and take the McShane-type envelope \cite{mcshane,calliess}
+\[
+   g(a)=\max_x\bigl(q(x)-\varepsilon-Kd_A(a,p(x))\bigr).
+\]
+Each function in the maximum is \(K\)-Lipschitz. At \(p(y)\) the term \(x=y\) is \(q(y)-\varepsilon\), while the pair inequalities bound every term by \(q(y)+\varepsilon\). This gives a feasible decoder with the required error.
+\end{proof}
+
+\begin{theorem}[Exact comparison and recovery]\label{thm:gap}
+With the correspondence of the states fixed,
+\begin{align}
+ \max_{q:\Omega\to\R}\bigl(e_D(q)-e_{D'}(q)\bigr)
+ &=\tfrac12\max_{x,y}\bigl(D'(x,y)-D(x,y)\bigr),\label{eq:directed}\\
+ \max_{q:\Omega\to\R}\abs{e_D(q)-e_{D'}(q)}
+ &=\tfrac12\norm{D-D'}_\infty,\label{eq:iso}\\
+ D(x,y)&=\max_{q:\Omega\to\R}\bigl(\abs{q(x)-q(y)}-2e_D(q)\bigr).\label{eq:reconstruct}
+\end{align}
+On tasks with values in \([0,B]\), \(B\ge0\), the same identities hold with the recovered and compared matrices replaced by \(D_B=\min(B,D)\) and \(D'_B=\min(B,D')\), entrywise.
+\end{theorem}
+\begin{proof}
+Subtracting two maxima in \eqref{eq:cone} bounds their difference by the maximum of the termwise differences. Choose \(x_*,y_*\) maximizing \(D'-D\). The task \(q(x)=D'(x,y_*)\) has zero error under \(D'\) by the triangle inequality. Its pair \(x_*,y_*\) attains the upper bound under \(D\). Interchanging the roles proves \eqref{eq:iso}. Equation~\eqref{eq:cone} gives the upper bound in \eqref{eq:reconstruct}, and \(q(u)=D(u,y)\) attains it.
+
+For bounded tasks, a pair with distance greater than \(B\) contributes a nonpositive quantity before and after clipping. The diagonal guarantees that the maximum is unchanged. Clipping preserves the triangle inequality, and the anchor tasks for the clipped matrices lie in \([0,B]\).
+\end{proof}
+
+Two consequences clarify what is identifiable. First, a change of label preserving the scaled distances preserves all real-task errors. Conversely, equality of those errors forces equality of the matrices. A change of units \(d_p\mapsto c d_p\) with \(c>0\) can therefore be offset by \(K\mapsto K/c\). Observing the profile alone cannot separate the budget from the units. Second, the factor \(1/2\) in \eqref{eq:iso} is exact for every pair of readings. No distribution on tasks is being averaged.
+
+\subsection{The limit imposed by fibers}
+For a fixed real task define
+\[
+ \rho_p(q)=\tfrac12\max_{p(x)=p(y)}\abs{q(x)-q(y)} .
+\]
+This is the best error with arbitrary real decoders. A constant prediction on each fiber must incur at least half its range, and its midrange attains that value. From Lemma~\ref{lem:cone}, \(e_D(q)\) reaches this lower limit exactly when
+\begin{equation}\label{eq:plateau}
+ K\ge \max\left(\{0\}\cup
+ \left\{\frac{\abs{q(x)-q(y)}-2\rho_p(q)}{d_p(x,y)}:d_p(x,y)>0\right\}\right).
+\end{equation}
+Thus the curve \(K\mapsto e_D(q)\) is a nonincreasing convex piecewise-linear function with a final constant segment. The height of that segment measures the ambiguity left by the partition. Its starting point depends on the placement of different fibers.
+
+\section{When information transfers at a fixed budget}\label{sec:transfer}
+A conditional entropy of zero characterizes exact recovery of a discrete label. Here it also characterizes whether a sufficiently large finite slope can preserve the performance of an entire family. We first quantify the resolution of the entropy test.
+
+\begin{lemma}[A sharp mass threshold]\label{lem:mass}
+Suppose \(w_x\ge\alpha>0\) for each state. Then
+\[
+ p\succeq r\quad\Longleftrightarrow\quad H(R\mid P)<2\alpha\log 2.
+\]
+Without a global lower bound, the strict inequality still ensures that any two states of mass at least \(\alpha\) in a common \(p\)-fiber agree under \(r\).
+\end{lemma}
+\begin{proof}
+If a fiber of mass \(M\) contains two such states with different \(r\)-labels, let \(a,b\) be the masses of their two label groups inside it. Their contributions to conditional entropy satisfy
+\[
+ a\log(M/a)+b\log(M/b)
+ \ \ge\ \alpha\log\!\left(\frac{M^2}{ab}\right)\ \ge\ 2\alpha\log2,
+\]
+since \(M\ge a+b\ge2\sqrt{ab}\). All other contributions are nonnegative. Refinement gives zero conditional entropy. Two equiprobable states with a constant \(p\) and distinct \(r\)-labels attain the boundary for \(\alpha=1/2\).
+\end{proof}
+
+Define the required slope for pairs separated by \(p\) as
+\begin{equation}\label{eq:required}
+ \kappa_{p\to r}(L,\eta)=
+ \max\left(\{0\}\cup
+ \left\{\frac{L d_r(x,y)-2\eta}{d_p(x,y)}:d_p(x,y)>0\right\}\right).
+\end{equation}
+
+\begin{theorem}[Information and slope]\label{thm:transfer}
+For \(K\ge0\), \(L>0\) and \(w_x\ge\alpha>0\), the comparison
+\(e_{K d_p}(q)\le e_{L d_r}(q)\) holds for all real \(q\) exactly when
+\begin{equation}\label{eq:transfer}
+ H(R\mid P)<2\alpha\log2
+ \qquad\text{and}\qquad K\ge\kappa_{p\to r}(L,0).
+\end{equation}
+For tolerance \(\eta\ge0\), the comparison with an added \(\eta\) on the right holds exactly when \(K\ge\kappa_{p\to r}(L,\eta)\) and every pair with \(p(x)=p(y)\) satisfies \(L d_r(x,y)\le2\eta\).
+\end{theorem}
+\begin{proof}
+Equation~\eqref{eq:directed} reduces the comparison to \(L d_r\le Kd_p+2\eta\) on every pair. Divide by \(d_p\) when it is positive. On zero pairs the condition is independent of \(K\). When \(\eta=0\), positivity of \(L\) and the metric property turn it into refinement. Lemma~\ref{lem:mass} completes the proof.
+\end{proof}
+
+For exact transfer, the required slope equals \(L\) times the least Lipschitz constant of the factor map from Proposition~\ref{prop:factor}. Taking a finite maximum is decisive. For finite sources with full support, \(H(R\mid P)=0\) if and only if some finite \(K\) permits comparison on all real tasks at a fixed \(L>0\). In particular, \(H(Y\mid P)=0\) for a real task if and only if some finite slope predicts it exactly.
+
+Small entropy by itself cannot give a distribution-free bound on uniform error. Give two states probabilities \(1-\delta,\delta\), merge them under \(p\), and set their target values to \(0,1\). As \(\delta\downarrow0\), the conditional entropy tends to zero while the best uniform error remains \(1/2\). This example also explains why the mass threshold in Lemma~\ref{lem:mass} changes with the source.
+
+\section{What changes when tasks have finitely many levels?}\label{sec:alphabet}
+The anchor task in Theorem~\ref{thm:gap} may require one distinct response for every state. Many experiments report only whether a feature is present, or ask for a rating on an integer scale. We now keep the decoder real-valued and restrict the tasks presented to it. This distinction lets us ask which geometries yield exactly the same experimental record.
+
+\subsection{Binary tasks recover a hierarchy}
+Fix \(B>0\). For \(0<t\le B\), join states \(x,y\) by an edge if \(D(x,y)<t\). Denote the resulting components by \(\mathcal C_D(t)\). Define the capped chain distance
+\begin{equation}\label{eq:link}
+ U_D(x,y)=\min\left\{B,\ \min_{\gamma:x\leadsto y}
+               \max_{uv\in\gamma} D(u,v)\right\},\qquad U_D(x,x)=0,
+\end{equation}
+where \(\gamma\) ranges over finite paths in the complete graph. Concatenation gives the strong triangle inequality \(U_D(x,z)\le\max(U_D(x,y),U_D(y,z))\). Thus \(U_D\) is the possibly degenerate ultrametric associated with single linkage \cite{carlsson}.
+
+\begin{theorem}[Binary reconstruction]\label{thm:binary}
+For \(q:\Omega\to\{0,B\}\),
+\[
+ e_D(q)\le (B-t)/2
+ \quad\Longleftrightarrow\quad
+ q\text{ is constant on each component of }\mathcal C_D(t).
+\]
+Moreover,
+\begin{equation}\label{eq:binary}
+ U_D(x,y)=\max_{q:\Omega\to\{0,B\}}
+       \bigl(\abs{q(x)-q(y)}-2e_D(q)\bigr).
+\end{equation}
+Two readings have identical binary profiles exactly when their capped chain distances agree.
+\end{theorem}
+\begin{proof}
+Equation~\eqref{eq:cone} forbids a jump of size \(B\) across an edge strictly shorter than \(t\). The converse follows because every jump outside those edges satisfies the required bound. If a task separates \(x,y\), every path between them has a jump. The smallest distance across the task's cut is therefore at most the largest edge on each such path. This gives the upper bound in \eqref{eq:binary}. For \(s=U_D(x,y)>0\), use the task that equals \(B\) on the component of \(x\) at threshold \(s\) and zero elsewhere. The strict edge test keeps \(y\) outside the component. This gives the matching lower bound. For \(s=0\) use the constant task. Finally, the matrix determines all the components and hence all error thresholds between zero and \(B/2\).
+\end{proof}
+
+On three states let \(p=(0,1,2)\), \(r=(0,2,1)\), \(K=L=1\), \(B=2\). In either ordering a nonconstant binary task must jump across a unit edge. Every such task has error \(1/2\). The three-level task \(q=p\), however, has zero error under \(p\) and error \(1/2\) under \(r\). The hierarchy has lost track of which two states form the endpoints.
+
+\subsection{A grid of responses recovers shortest-path matrices}
+Fix a spacing \(\Delta>0\), an integer \(m\ge1\), and range \(B=m\Delta\). Write \(q=\Delta b\) with \(b:\Omega\to\{0,\dots,m\}\). For a tolerance \(\varepsilon\ge0\), assign the following nonnegative integer length to an edge.
+\begin{equation}\label{eq:capacity}
+ c^\varepsilon_D(x,y)=
+  \left\lfloor\frac{D(x,y)+2\varepsilon}{\Delta}\right\rfloor,\qquad
+ Q^\varepsilon_D(x,y)=\min\left\{m,\ \min_{\gamma:x\leadsto y}
+                       \sum_{uv\in\gamma} c^\varepsilon_D(u,v)\right\}.
+\end{equation}
+The empty path has length zero. A path can give a stronger inequality than the direct edge because rounding down need not preserve the triangle inequality.
+
+\begin{theorem}[Finite-alphabet reconstruction]\label{thm:grid}
+At every tolerance, the matrix in \eqref{eq:capacity} is determined by the grid-task errors.
+\begin{align}
+ e_D(\Delta b)\le\varepsilon
+ &\ \Longleftrightarrow\ 
+ \abs{b(x)-b(y)}\le Q^\varepsilon_D(x,y)\quad\text{for every }x,y,
+ \label{eq:gridfit}\\
+ Q^\varepsilon_D(x,y)&=
+ \max_{b:\,e_D(\Delta b)\le\varepsilon}\abs{b(x)-b(y)}.\label{eq:gridrecover}
+\end{align}
+Consequently, for \(\eta\ge0\), the following comparison is exact.
+\begin{equation}\label{eq:gridshift}
+ \bigl[\ \forall b,\ e_D(\Delta b)\le e_{D'}(\Delta b)+\eta\ \bigr]
+ \quad\Longleftrightarrow\quad
+ \bigl[\ \forall\varepsilon\ge0,\ Q^\varepsilon_{D'}\le Q^{\varepsilon+\eta}_D\ \bigr],
+\end{equation}
+where matrix inequalities are entrywise.
+\end{theorem}
+\begin{proof}
+By Lemma~\ref{lem:cone} a permissible label difference is at most \(c^\varepsilon_D(x,y)\), since it is an integer. Sum these bounds along a path and use the label cap \(m\). Conversely, \(Q^\varepsilon_D\) is at most the direct edge bound. This proves \eqref{eq:gridfit}. The shortest-path distance satisfies the triangle inequality, which is preserved by the cap. For fixed \(y\), the column \(b(u)=Q^\varepsilon_D(u,y)\) is itself a feasible integer labeling and realizes the separation at \(x,y\). This proves \eqref{eq:gridrecover}. The forward comparison in \eqref{eq:gridshift} follows by inclusion of feasible labelings with the indicated shift. For the reverse direction take \(\varepsilon=e_{D'}(\Delta b)\) and apply \eqref{eq:gridfit}.
+\end{proof}
+
+At \(m=1\), a path has zero cost exactly when all its edges satisfy \(D<\Delta-2\varepsilon\). This recovers the binary threshold test. For larger \(m\), equality of entire error profiles is equivalent to equality of the matrices \(Q^\varepsilon\) at every tolerance, by using \eqref{eq:gridshift} in both directions with \(\eta=0\). Only finitely many thresholds are needed for fixed \(D\). The capped lengths change only at nonnegative values of \((j\Delta-D(x,y))/2\) for \(1\le j\le m\), together with the initial test at zero.
+
+\begin{corollary}[One tolerance controls the resolution]\label{cor:grid}
+For every state pair, the single matrix at tolerance \(\Delta/2\) satisfies
+\begin{equation}\label{eq:resolution}
+ D_B\ \le\ \Delta Q^{\Delta/2}_D\ \le\ D_B+\Delta .
+\end{equation}
+At fixed \(B\), the scaled matrices converge uniformly to \(D_B\) as \(m\to\infty\) with \(\Delta=B/m\).
+\end{corollary}
+\begin{proof}
+At that tolerance the scaled length of an edge is
+\(\Delta\lfloor D/\Delta+1\rfloor\), which lies between \(D\) and \(D+\Delta\). Every path has scaled length at least the original distance between its endpoints by the triangle inequality. The direct edge proves the upper bound. Applying the cap gives \eqref{eq:resolution}.
+\end{proof}
+
+For example, if two readings agree on which grid tasks pass the single threshold \(\Delta/2\), their clipped distances differ by at most \(\Delta\) entrywise. By \eqref{eq:iso} every real task valued in the same interval then has optimal errors differing by at most \(\Delta/2\). This gives a guarantee for untested response values from a finite collection of pass or fail observations.
+
+\subsection{Sharp ambiguity for a fixed number of states}
+Knowing the entire grid profile improves the one-threshold guarantee. The improvement depends on how many states can intervene on a path. The following result gives the largest distance discrepancy compatible with identical observations.
+
+\begin{theorem}[Sharp finite resolution]\label{thm:resolution}
+Let \(n=\abs{\Omega}\ge2\), with \(B=m\Delta\), \(m\ge1\). If \(e_D(\Delta b)=e_{D'}(\Delta b)\) for every grid labeling, then
+\begin{equation}\label{eq:sharpgrid}
+ \norm{D_B-D'_B}_\infty\le\Delta\frac{n-2}{n-1}.
+\end{equation}
+Equality is possible for every \(n,m\) and \(\Delta>0\). The maximum error difference on tasks taking arbitrary values in \([0,B]\) is therefore at most half this bound, also sharply.
+\end{theorem}
+\begin{proof}
+Divide all distances, responses and errors by \(\Delta\), so the grid step is one. Write \(N=n-1\). Fix a pair on which the first clipped distance \(d\) exceeds the second \(d'\). As \(d'<m\), it is unclipped. Write \(d'=k+f\) with \(k\) integral and \(0\le f<1\). Use the parameter \(t=2\varepsilon\). At \(t=1\) the common matrix entry is at least \(d\) by \eqref{eq:resolution} and at most \(k+1\) by the direct edge of the second reading. Thus \(d-d'\le1-f\).
+
+For \(0\le t<1-f\), the second direct edge has integer cost \(k<m\), so the first graph has a path of cost at most \(k\). Removing cycles of nonnegative cost gives a path of at most \(N\) edges. An edge of integer cost \(c\) has original length strictly less than \(c+1-t\). Summing along the path gives \(d\le k+N(1-t)\). Letting \(t\) increase to \(1-f\) yields \(d-d'\le(N-1)f\). Consequently
+\[
+ d-d'\le\min\{1-f,(N-1)f\}\le 1-1/N .
+\]
+The two linear bounds meet at \(f=1/N\). Interchanging the readings handles the other direction.
+
+For attainment, put \(a=1/N\) and take the \(N+1\) points
+\[
+ 0,\ a,\ 2a,\ \ldots,\ (N-1)a,\ m
+\]
+on the real line with distance \(D\). The second metric is \(D'=\min(D,m-1+a)\). The endpoint distances differ by \(1-a\). A grid labeling of range at most \(m-1\) has the same error in both metrics by \eqref{eq:cone}. For a labeling of full range, the error in the first metric is at least \((1-a)/2\). Indeed, any smaller error would force equal integer labels on the first \(N\) points by adjacency, while the last edge, of length \(m-1+a\), could not sustain a jump of \(m\). Capping any distance at \(m-1+a\) can therefore introduce no larger deficit. Both profiles coincide. Multiply by \(\Delta\) to restore units and apply Theorem~\ref{thm:gap} to obtain the final assertion.
+\end{proof}
+
+\phantomsection\lead{An invisible change in distance}\label{ex:hidden}Take four states and three response levels \(0,3/2,3\). For the ordered coordinates \(0,1/2,1,3\) and the same distances capped at two, the two scaled matrices are
+\[
+ D=\begin{pmatrix}0&1/2&1&3\\1/2&0&1/2&5/2\\1&1/2&0&2\\3&5/2&2&0\end{pmatrix},
+ \qquad
+ D'=\begin{pmatrix}0&1/2&1&2\\1/2&0&1/2&2\\1&1/2&0&2\\2&2&2&0\end{pmatrix}.
+\]
+All \(3^4=81\) grid tasks have identical errors. The real-valued task \(q=(0,1/2,1,3)\) has errors zero and \(1/2\), respectively. Its two intermediate responses expose the shortened endpoint distance. This is the extremal example at \(n=4\) and \(\Delta=3/2\).
+
+\begin{corollary}[Imperfect agreement]\label{cor:noisy}
+Let \(\eta\ge0\) and suppose every grid task has \(\abs{e_D(\Delta b)-e_{D'}(\Delta b)}\le\eta\). Then
+\begin{equation}\label{eq:noisy}
+ \norm{D_B-D'_B}_\infty\le
+ \min\left\{B,\ \Delta\frac{n-2}{n-1}+2\eta\right\}.
+\end{equation}
+The bound is attainable.
+\end{corollary}
+\begin{proof}
+Increase every off-diagonal entry of \(D'\) by \(2\eta\) and keep the diagonal zero. The resulting pseudometric \(D''\) has \(Q^\varepsilon_{D''}=Q^{\varepsilon+\eta}_{D'}\), since self-loops play no role in shortest paths. By \eqref{eq:gridshift} we have \(Q^\varepsilon_D\le Q^\varepsilon_{D''}\). The one-sided proof of Theorem~\ref{thm:resolution} uses only this inequality. It bounds \(D_B-D''_B\) by the grid term. Clipping changes the added increment by at most \(2\eta\). Swap the two readings and use the trivial range bound.
+
+For sharpness, write \(c=\Delta(n-2)/(n-1)\). In the scaled example of Theorem~\ref{thm:resolution}, the second matrix is the first capped at \(B-c\). Reduce the cap to \(\max(0,B-c-2\eta)\). This changes the second matrix by at most \(2\eta\), so by \eqref{eq:iso} each of its errors changes by at most \(\eta\). The endpoint discrepancy is now \(\min(B,c+2\eta)\). A cap of zero corresponds to a constant reading.
+\end{proof}
+The hypothesis concerns the largest difference in optimal errors across the whole grid. If each of two estimated profiles is uniformly accurate to within \(\delta\) and their measured discrepancy is \(s\), the triangle inequality permits \(\eta=s+2\delta\). Obtaining such a uniform statistical guarantee from samples is a separate question.
+
+\section{Expected loss and usable information}\label{sec:stat}
+Uniform error assigns the same importance to every state at the point of maximization. Under expected loss, the source law enters the optimization. We retain the reading, specify the loss and compute the price of the decoder restriction. The two losses below lead to different units, so their numerical values should be compared only within a loss.
+
+\subsection{Squared loss and the value of refinement}
+For a real task let \(\mu_p(a)=\E[Y\mid P=a]\), and define
+\begin{align*}
+ S_p(\F)&=\inf_{g\in\F}\E[(Y-g(P))^2],&
+ V_p&=\E[\Var(Y\mid P)],\\
+ C_p(\F)&=\inf_{g\in\F}\E[(\mu_p(P)-g(P))^2].&&
+\end{align*}
+Here and below \(C_p(\F)\) is the approximation penalty. It is the error in predicting the conditional mean using the allowed functions.
+
+\begin{theorem}[Squared-loss comparison]\label{thm:square}
+For nonempty decoder families, \(S_p(\F)=V_p+C_p(\F)\). If \(p\succeq r\), then
+\begin{align}
+ V_r-V_p&=\E[(\mu_p(P)-\mu_r(R))^2],\label{eq:variance}\\
+ S_p(\F)\le S_r(\G)&\quad\Longleftrightarrow\quad
+ C_p(\F)-C_r(\G)\le \E[(\mu_p(P)-\mu_r(R))^2].\label{eq:squarecomparison}
+\end{align}
+\end{theorem}
+\begin{proof}
+Expand \(Y-g(P)=(Y-\mu_p(P))+(\mu_p(P)-g(P))\). The cross term has zero expectation since the second factor is constant on each fiber and the first has conditional mean zero \cite{banerjee}. Taking the infimum proves the decomposition. When \(p\succeq r\), \(\mu_r(R)\) is a function of \(P\). Substitute it for \(g(P)\) in the expansion to obtain \eqref{eq:variance}. Subtraction gives \eqref{eq:squarecomparison}.
+\end{proof}
+
+The right side of \eqref{eq:squarecomparison} measures how much the new distinctions change the conditional mean. A refinement can carry more information about a target without changing this mean. Observing whether a symmetric random response has magnitude one or two is an example.
+
+\begin{theorem}[Entropy and worst-case ambiguity]\label{thm:ambiguity}
+For any finite real task and any nonempty decoder family,
+\begin{equation}\label{eq:bound}
+ S_p(\F)-C_p(\F)=V_p
+ \le \rho_p(q)^2\min\left\{1,\frac{H(Y\mid P)}{\log 2}\right\}.
+\end{equation}
+The constants are sharp. The bound controls the irreducible part of the risk.
+\end{theorem}
+\begin{proof}
+On a given fiber the values lie within \(\rho=\rho_p(q)\) of their midrange. The mean minimizes squared loss, so the conditional variance is at most \(\rho^2\). For the entropy bound take two independent draws \(Y_1,Y_2\) from the conditional distribution \(s\) on the distinct response values. Then
+\[
+ \Var_s(Y)=\tfrac12\E_s[(Y_1-Y_2)^2]
+       \le 2\rho^2\Bigl(1-\sum_i s_i^2\Bigr).
+\]
+We use \(H(s)\ge2\log2\,(1-\sum_i s_i^2)\), a consequence of the entropy and index-of-coincidence bounds of Harremoës and Topsøe \cite{harre}. For completeness, omit zero entries and handle the point mass separately. For \(0<t<1\), the function
+\[
+  f(t)=\frac{-\log t}{1-t}=\int_0^1\frac{du}{1-u+ut}
+\]
+is decreasing and convex. Since \(s_i+s_j\le1\) for \(i\ne j\), \(f(s_i)+f(s_j)\ge2f(1/2)=4\log 2\). Thus
+\[
+ H(s)=\sum_{i<j}s_i s_j\bigl(f(s_i)+f(s_j)\bigr)
+ \ \ge\ 4\log2\sum_{i<j}s_i s_j .
+\]
+Average the two variance estimates separately over the fibers and take the lesser bound. A uniform pair at the two extremes of a single fiber gives equality. Giving that fiber mass \(a\) and assigning the remaining mass to a singleton yields equality at every entropy \(a\log 2\) for \(0<a\le1\).
+\end{proof}
+
+\subsection{Logarithmic loss and the baseline}
+Let \(\mathcal Y\) be a finite label alphabet. A probabilistic decoder supplies a distribution \(g_a\) on \(\mathcal Y\) for each observed \(a\). We take the infimum over members assigning positive probability to every event of positive joint mass, and require at least one such member. Other predictions have infinite log loss. Define
+\[
+ L_p(\F)=\inf_{g\in\F}\E[-\log g_P(Y)],\qquad
+ J_p(\F)=\inf_{g\in\F}\sum_a M_a\,\KL(\pi_a\Vert g_a),
+\]
+where \(\KL(s\Vert t)=\sum_{i:s_i>0}s_i\log(s_i/t_i)\). Use \(\pi^p_P\) and \(\pi^r_R\) to distinguish the two posteriors when needed.
+
+\begin{theorem}[Log-loss comparison]\label{thm:log}
+For feasible families, \(L_p(\F)=H(Y\mid P)+J_p(\F)\). Under \(p\succeq r\),
+\begin{align}
+ H(Y\mid R)-H(Y\mid P)
+  &=\E\bigl[\KL(\pi^p_P\Vert\pi^r_R)\bigr]\label{eq:klgain}\\
+  &\in[0,H(P)-H(R)].\nonumber
+\end{align}
+Hence the finer reading has no larger restricted log loss precisely when \(J_p(\F)-J_r(\G)\) is at most the gain in \eqref{eq:klgain}.
+\end{theorem}
+\begin{proof}
+For every observed row insert the posterior into \(-\log g_a(y)=-\log\pi_a(y)+\log(\pi_a(y)/g_a(y))\) on its support. Summing gives the proper-score decomposition \cite{gneiting}. The second term is nonnegative by the log inequality \(\log t\le t-1\). Taking \(g_P=\pi^r_R\) gives \eqref{eq:klgain} because a positive event stays positive under coarsening. The chain rule writes this gain as \(I(Y;P\mid R)=H(P\mid R)-H(P\mid Y,R)\). Proposition~\ref{prop:factor} supplies the upper bound.
+\end{proof}
+
+Let \(\U\) be a no-input prediction family, equivalently a decoder on a constant reading \(*\). The usable log-loss gain, in the spirit of predictive \(\mathcal V\)-information \cite{xu}, is
+\begin{equation}\label{eq:usable}
+ \underbrace{L_*(\U)-L_p(\F)}_{\text{gain over the baseline}}
+     = I(Y;P)+J_*(\U)-J_p(\F).
+\end{equation}
+This follows by subtracting the two decompositions. When the informed family can simulate every allowed constant prediction, the gain is nonnegative. When the baseline contains the true marginal law of \(Y\), \(J_*(\U)=0\), so the gain is at most \(I(Y;P)\). Both hypotheses are substantive. For a fair binary target and a constant reading, take the baseline to contain only the distribution \((3/4,1/4)\) and let the informed family include both that distribution and the true marginal. The gain is \(\tfrac12\log(4/3)>0\) even though \(I(Y;P)=0\). It measures a better baseline fit.
+
+\subsection{Classification as a consistency check}
+For \(k=\abs{\mathcal Y}\ge2\), let \(P_e^*\) denote minimum misclassification probability over all label-valued decoders. With \(h(t)=-t\log t-(1-t)\log(1-t)\),
+\begin{equation}\label{eq:fano}
+ 2\log2\,P_e^*\ \le\ H(Y\mid P)\
+ \le\ h(P_e^*)+P_e^*\log(k-1).
+\end{equation}
+The left inequality is the Hellman--Raviv bound \cite{hellman}. For a posterior \(s\), the best prediction attains error \(1-\max_i s_i\), which is at most \(1-\sum_i s_i^2\). The inequality in the proof of Theorem~\ref{thm:ambiguity} gives the result after averaging. For Fano's bound on the right \cite{cover}, condition on the error indicator of that predictor. Its entropy is at most \(h(P_e^*)\). A correct prediction determines the label, and an error leaves at most \(k-1\) choices. The lower bound need not hold for an arbitrarily restricted classifier that fails to implement the most likely label.
+
+\section{A ranking reversal with the same four states}\label{sec:four}
+We return to Table~\ref{tab:four} and keep \(Y=z(X)\) fixed. Since \(p\) and \(z\) are injective, \(H(Y\mid P)=H(Y\mid z(X))=0\). Each fiber of \(r\) comprises two equiprobable, distinct target values. Consequently \(H(Y\mid R)=\log 2\). The information about the target decreases from two bits to one when \(p\) is replaced by \(r\).
+
+\subsection{An affine decoder under squared loss}
+Completing the square in the four residuals for the ordered reading gives
+\begin{equation}\label{eq:fouraffine}
+ \E[(Y-a-bP)^2]=\frac1{20}
+       +\left(a+\frac b2-\frac12\right)^2
+       +\frac5{36}\left(b-\frac45\right)^2 .
+\end{equation}
+The optimal intercept and slope are \(1/10\) and \(4/5\). For the grouped reading, an arbitrary function \(g\) satisfies
+\[
+ \E[(Y-g(R))^2]=\frac1{36}
+   +\frac12\left(g(0)-\frac16\right)^2
+   +\frac12\left(g(1)-\frac56\right)^2 .
+\]
+The line \(g(t)=1/6+2t/3\) achieves both conditional means. The identity line achieves zero error with \(z\). These fits establish every number in Table~\ref{tab:four}. In \eqref{eq:squarecomparison} the gain in irreducible risk from refinement is \(1/36\), while the increase in approximation penalty is \(1/20\). The net advantage of grouping is \(1/45\). Its two fibers both have radius \(1/6\), so \eqref{eq:bound} holds with equality.
+
+To see which targets yield a reversal, replace the two middle responses by \(u\) and \(1-u\), keeping \(p,r\) fixed and \(0\le u\le1\). Symmetry about \((1/2,1/2)\) makes the optimal ordered line pass through that point. Regressing the centered values gives slope \((6-3u)/5\). The ordered and grouped risks become
+\[
+ S_p=\frac{(3u-1)^2}{20},\qquad S_r=\frac{(1-u)^2}{4}.
+\]
+Indeed, the ordered residuals are multiples of \((1,-3,3,-1)\) up to sign, and the grouped predictions are the two pair means. Thus grouping wins exactly for \(u>(1+\sqrt5)/(3+\sqrt5)\) on this interval. The original \(u=2/3\) is strictly inside that region. At \(u=1/3\), the reading \(p\) reports the response itself. This family changes the target while keeping the source law and both readings unchanged.
+
+\subsection{A Lipschitz decoder under uniform loss}
+Apply Lemma~\ref{lem:cone} to the original task. For the ordered reading, the endpoint pair contributes \(1-K\), while the adjacent outer pairs each contribute \((2-K)/3\). Including the remaining pairs and the diagonal gives
+\begin{align}
+ 2e_{K d_p}(z)&=\max\{0,1-K,(2-K)/3\},\nonumber\\
+ 2e_{K d_r}(z)&=\max\{1/3,1-K\},\label{eq:curves}\\
+ 2e_{K d_z}(z)&=\max\{0,1-K\}.\nonumber
+\end{align}
+The first two curves agree through \(K=1/2\). Grouping gives a smaller error exactly for \(1/2<K<1\). At \(K=1\) they tie again, and beyond that point the ordered reading is better. The reordered reading has zero error already at \(K=1\). Figure~\ref{fig:curves} displays the complete transition.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=5.35cm,y=7.7cm,font=\small]
+  \fill[teal!7] (.5,0) rectangle (1,.50);
+  \foreach \y/\lab in {0/0,0.1666667/{1/6},0.3333333/{1/3},0.5/{1/2}}{
+    \draw[rulegray,line width=.4pt] (0,\y)--(2.28,\y);
+    \node[left] at (-.015,\y){\(\lab\)};
+  }
+  \foreach \x/\lab in {0/0,.5/{1/2},1/1,1.5/{3/2},2/2}{
+    \draw[muted] (\x,0)--(\x,-.009);
+    \node[below] at (\x,-.013){\(\lab\)};
+  }
+  \draw[muted] (0,.52)--(0,0)--(2.33,0);
+  \node[rotate=90,font=\small\sffamily,text=muted] at (-.25,.25){Optimal uniform error};
+  \node[font=\small\sffamily,text=muted] at (1.17,-.104){Allowed slope \(K\)};
+  \draw[teal,line width=1.85pt] (0,.5)--(.5,.25)--(2,0)--(2.27,0);
+  \draw[rust,line width=1.45pt,dash pattern=on 6pt off 3pt] (0,.5)--(.666667,.166667)--(2.27,.166667);
+  \draw[ink,line width=1.6pt,dash pattern=on 1pt off 2.6pt,line cap=round] (0,.5)--(1,0)--(2.27,0);
+  \foreach \x/\y in {.5/.25,1/.166667} \fill[ink] (\x,\y) circle (1.65pt);
+  \node[font=\scriptsize\sffamily,text=teal,align=center] at (.75,.413) {Grouping\\ improves access};
+  \draw[teal,line width=1.85pt] (1.28,.46)--(1.5,.46);
+  \node[right] at (1.52,.46){Ordered \(p\)};
+  \draw[rust,line width=1.45pt,dash pattern=on 6pt off 3pt] (1.28,.401)--(1.5,.401);
+  \node[right] at (1.52,.401){Grouped \(r\)};
+  \draw[ink,line width=1.6pt,dash pattern=on 1pt off 2.6pt,line cap=round] (1.28,.342)--(1.5,.342);
+  \node[right] at (1.52,.342){Reordered \(z\)};
+\end{tikzpicture}
+\caption{Exact prediction errors for the target in Table~\ref{tab:four}. The shaded interval marks the slopes at which the two-label reading outperforms the ordered one. Overlapping curves represent ties. The grouped error stays at \(1/6\) once its two fiber midranges are attainable.}
+\label{fig:curves}
+\end{figure}
+
+\section{An exact enumeration of reading profiles}\label{sec:enumerate}
+We now vary the reading itself. Consider every function from four labeled, equally probable states into the line \(\{0,1,2,3\}\). There are \(4^4=256\) possibilities. Fix \(K=1\) and response range \(B=3\). Two readings are equivalent for an observable when they give identical values of that observable, with no permutation of source states. For an error profile this means equality at every labeled task in the specified alphabet.
+
+\begin{table}[ht]
+\centering
+\caption{Numbers of distinguishable classes among the 256 readings. The alphabet always spans the same range. Each profile is an ordered vector of optimal errors.}\label{tab:classes}
+\smallskip
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrr@{}}
+\toprule
+Observable & Recorded data & Tasks per reading & Classes\\
+\midrule
+Content & \(H(P)\) & --- & 5\\
+Structure & Fiber partition & --- & 15\\
+Binary profile & \(\{0,3\}\) & 16 & 47\\
+Three-level profile & \(\{0,3/2,3\}\) & 81 & 88\\
+Four-level profile & \(\{0,1,2,3\}\) & 256 & 88\\
+Geometry & Pairwise distances & --- & 88\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\subsection{Counting the classes without enumeration}
+If the occupied labels have multiplicities \(s_i\), then
+\(H(P)=\log 4-\tfrac14\log(\prod_i s_i^{s_i})\). The five integer partitions of four give distinct products \(256,27,16,4,1\). The numbers of partitions of the labeled states into \(k=1,2,3,4\) blocks are \(1,7,6,1\), respectively. For example, two blocks arise from four singleton splits and three pair splits.
+
+For a fixed partition with \(k\ge2\) blocks, translate the leftmost occupied coordinate to zero, choose the remaining \(k-1\) positions among \(1,2,3\), and assign the blocks to them. Reflection produces the same distances. These are the only duplications because the two extreme blocks form the diameter pair and distances to an extreme fix every remaining position. There are \(\binom{3}{k-1}k!/2\) choices. Counting the constant reading once yields \(1+7\cdot3+6\cdot9+12=88\) geometries.
+
+For binary tasks use Theorem~\ref{thm:binary}. With two blocks the gap is one, two or three. With three blocks the occupied coordinates either have two unit gaps or have a unique close pair and a gap of two. The hierarchy remembers only whether all three merge together or which of three pairs merges first. Four occupied positions always form a chain of unit gaps. Zero chain distances identify the fibers, so the counts add without overlap across partitions. The result is \(1+7\cdot3+6\cdot4+1=47\).
+
+For three levels, the path matrices in Theorem~\ref{thm:grid} distinguish all distances in this particular model. With \(\Delta=3/2\) and \(m=2\), the entries for two distinct states are
+\[
+\begin{array}{c|cccc}
+ & D=0 & D=1 & D=2 & D=3\\ \hline
+ Q^{1}   &1&2&2&2\\
+ Q^{1/2} &0&1&2&2\\
+ Q^{1/4} &0&1&1&2
+\end{array}
+\]
+The direct capped costs follow from \eqref{eq:capacity}. In the first row every edge costs at least one. In the other rows zero-cost edges join only identical readings. A path connecting different occupied positions either has a single positive edge spanning the same coordinates or at least two positive edges. Hence no path improves the displayed entries. The columns are distinct. For four levels the distance-to-an-anchor tasks already take allowed values, so \eqref{eq:reconstruct} applies directly. This proves that the last three rows of Table~\ref{tab:classes} group the same readings together. The example on page~\pageref{ex:hidden} uses exactly the same response levels. Its fractional coordinates and capped metric lie outside the integer-line family enumerated here. The restrictions on the readings explain why the same questions suffice for one model and leave a distance uncertified in the other.
+
+\subsection{Independent arithmetic checks}
+The companion program enumerates all readings in lexicographic order. For each task and candidate error it propagates the lower endpoint of each admissible prediction interval using the slope bound, then checks every upper endpoint and every slope inequality. Integer scaling suffices for all comparisons. For each reading it separately computes the minimax path distances, and for each threshold it compares a shortest-path calculation with the largest separation among feasible labelings.
+
+There are \(65{,}536\) reading and four-level task pairs, including the binary subset, and \(20{,}736\) reading and three-level task pairs. The program also checks all \(65{,}536\) ordered reading comparisons and \(5{,}376\) threshold matrices. A second calculation tests the extremal examples in Theorem~\ref{thm:resolution} for two through eleven states and one through six grid intervals. All \(1{,}215\) threshold comparisons and \(35{,}402\) additional small-case task checks agreed. These counts concern exact finite calculations. They give no sampling estimates or evidence about the frequency of an effect in a larger population.
+
+\section{From discrete readings to continuous calibration}\label{sec:analysis}
+The color analogy leads to a second problem. A device observes an input coordinate \(t\in[0,1]\) and must predict a continuous color response \(f(t)\in\R^d\). Exact observation of \(t\) removes all ambiguity about the state. Nevertheless, the device may implement only affine calibration. We can analyze this restriction without assigning a discrete entropy to every possible input.
+
+\subsection{Transport of continuity and integration}
+Let \(S\) be a compact space, \(p:S\to A_p\) a continuous surjection onto a Hausdorff image, and \(r:S\to A_r\) continuous. If \(p\succeq r\), the factor \(T\) is continuous. For a closed set \(F\subseteq A_r\), the preimage \(T^{-1}(F)=p(r^{-1}(F))\) is compact and hence closed. This is the quotient-map principle \cite{munkres}. A continuous inverse follows under the same hypotheses in the other direction. Continuity alone does not bound distortion. The task \(r(t)=\sqrt t\) factors continuously through \(p(t)=t\) on the unit interval, but no finite slope represents it exactly.
+
+For a probability measure \(\mu\) on a measurable source and measurable \(p\), write \(p_\#\mu(E)=\mu(p^{-1}(E))\). Then
+\begin{equation}\label{eq:push}
+ \int_{A_p} v(a)\,d(p_\#\mu)(a)=\int_S v(p(x))\,d\mu(x)
+\end{equation}
+for every integrable \(v\). This follows first for indicators, then for simple functions and by monotone convergence and subtraction for integrable functions. If \(r=T\circ p\) measurably, \(r_\#\mu=T_\#(p_\#\mu)\). For prediction loss, the relevant observed distribution is the joint pushforward \((p,q)_\#\mu\). A marginal distribution of colors alone omits which response went with each color.
+
+For uniform \(t\) on \([0,1]\), the reading \(t^2\) has distribution function \(\sqrt a\) and density \(1/(2\sqrt a)\). Formula~\eqref{eq:push} becomes \mbox{\(\int_0^1 v(t^2)\,dt=\int_0^1 v(a)/(2\sqrt a)\,da\)}. Equal weighting of the new coordinates would change the source law.
+
+\subsection{The cost of a straight-line decoder}
+For \(s,t,\lambda\in[0,1]\) set \(u=(1-\lambda)s+\lambda t\). Define
+\begin{align*}
+ D_{\rm ch}(f)&=\sup_{s,t,\lambda}
+ \norm{f(u)-(1-\lambda)f(s)-\lambda f(t)}_2,\\
+ E_{\rm aff}(f)&=\inf_{a,b\in\R^d}\sup_{0\le t\le1}
+                      \norm{f(t)-a-tb}_2 .
+\end{align*}
+The chord defect \(D_{\rm ch}\) measures the failure of interpolation to commute with the response. Subtract any affine fit. At an interior point and the two endpoints its residuals bound the defect by twice the uniform error. Conversely, the line through the two endpoint values has error at most the defect. Thus
+\begin{equation}\label{eq:calibration}
+ \tfrac12 D_{\rm ch}(f)\le E_{\rm aff}(f)\le C_dD_{\rm ch}(f),\qquad
+ C_d=\sup_{D_{\rm ch}(f)>0}\frac{E_{\rm aff}(f)}{D_{\rm ch}(f)}\le1,
+\end{equation}
+where the supremum is over continuous curves. Both quantities are unchanged by adding an affine function. The affine error is the quotient norm modulo such functions. The defect gives an equivalent norm on that quotient.
+
+In the scalar case the all-weights affine stability theorem gives \(C_1=1/2\) \cite[Corollary 6]{nikodem}. For \(f(t)=t^2\), the defect is the maximum of \(\lambda(1-\lambda)(s-t)^2\), which equals \(1/4\). The line \(t-1/8\) has uniform error \(1/8\), attaining the lower bound. The same response has zero error with an unrestricted continuous decoder. The penalty is entirely due to the straight-line constraint.
+
+For Euclidean vector outputs, the accompanying calibration supplement gives the proofs of
+\[
+ \frac{\sqrt{827+73\sqrt{73}}}{64}\le C_2\le 0.636898,
+ \qquad 0.6370377\le C_3\le0.781 .
+\]
+These are the bounds mechanized in the companion project. In particular \(C_1<C_2<C_3\). The supplement also gives sharper written estimates and finite-dimensional reductions. The exact optimal numerical values of \(C_2\) and \(C_3\) remain open in this analysis. These constants address uniform affine approximation on a continuum. They are different from the finite-alphabet resolution constant of Theorem~\ref{thm:resolution}.
+
+\subsection{Complex outputs and a regularity restriction}
+Writing \(f=(\Re f,\Im f)\) identifies a complex response with two real coordinates isometrically. When the input parameter and the interpolation weights are real, a complex line \(a+tb\) becomes an arbitrary real vector line in the plane. Its sharp constant is therefore \(C_2\). Multiplication by a fixed unit complex number preserves the error and the defect.
+
+Requiring the response to extend to an entire function of a complex variable still gives the same sharp constant on the real interval. Indeed, approximate the real and imaginary parts uniformly by real polynomials \cite{weierstrass} and combine them into a complex polynomial. If the approximation error is \(\delta\), the two affine errors differ by at most \(\delta\), while the defects differ by at most \(2\delta\). The ratios converge whenever the limiting defect is positive. The same proof applies coordinatewise to complex vector outputs with constant \(C_{2d}\) in complex dimension \(d\). This argument concerns approximation on an interval and uses no assertion about arbitrary complex domains.
+
+\section{Information through a sequence of updates}\label{sec:balance}
+Return to a finite population \(\Omega\). At time \(t\), the system holds a reading \(P_t=p_t(X)\), receives an observation \(Z_t=z_t(X)\), and updates by
+\begin{equation}\label{eq:update}
+ P_{t+1}=T_t(P_t,Z_t).
+\end{equation}
+This equality need only hold on the support. The task \(Y=q(X)\) and the source distribution are fixed throughout a comparison. The state alphabets may change. For a randomized update, enlarge the sample space and include the random seed in \(Z_t\). A fresh seed independent of \(Y\) conditional on the state supplies no target information. Fresh evidence may do so.
+
+Equation~\eqref{eq:update} is a modeling assumption with observable implications. Two states identical in both current reading and observation must remain identical after the update. A predictor receiving a prompt, a cache and a tool response cannot generally be modeled by its most recent output token alone. For a training trajectory, updates can reread the original inputs and use labels, gradients and optimizer state. Unless those variables are accounted for, a later checkpoint need not be a function of an earlier hidden vector. We will use a separate geometric comparison that does not require \eqref{eq:update}.
+
+\subsection{What was learned and what was retained?}
+The chain rule applied to the joint reading \((P_t,Z_t)\) gives the content balance
+\begin{equation}\label{eq:contentchange}
+ H(P_{t+1})-H(P_t)
+ = H(Z_t\mid P_t)-H(P_t,Z_t\mid P_{t+1}).
+\end{equation}
+The new reading cannot have entropy exceeding the joint entropy of its inputs. This equation describes all distinctions, including those irrelevant to \(Y\). To separate the relevant ones, define
+\begin{align}
+ G_t &= I(Y;Z_t\mid P_t)
+       = H(Y\mid P_t)-H(Y\mid P_t,Z_t), \label{eq:acquire}\\
+ F_t &= I(Y;P_t,Z_t\mid P_{t+1})
+       = H(Y\mid P_{t+1})-H(Y\mid P_t,Z_t).\label{eq:discard}
+\end{align}
+The last equality uses the deterministic update. \(G_t\) measures the target information made available by the observation. \(F_t\) measures how much of the joint input's target information is missing from the updated state. In particular \(F_t\) can include information the observation supplied only moments before.
+
+\begin{theorem}[Information and prediction balances]\label{thm:ledger}
+For every update of the form \eqref{eq:update},
+\begin{align}
+ 0\le G_t&\le H(Z_t\mid P_t),&
+ 0\le F_t&\le H(P_t,Z_t\mid P_{t+1}),\label{eq:ledgerbounds}\\
+ I(Y;P_{t+1})-I(Y;P_t)&=G_t-F_t. \nonumber
+\end{align}
+Let \(\F_t\) be feasible probabilistic decoders, \(L_t\) their optimal log loss and \(J_t\) their minimum posterior divergence, interpreted as an infimum. Take a fitted decoder in \(\F_t\) with positive probability on every realized event of positive mass. Its population log loss \(\ell_t\) is finite and its excess is \(E_t=\ell_t-L_t\ge0\). Then
+\begin{equation}\label{eq:ledger}
+ \boxed{\ell_t-\ell_{t+1}
+   =G_t-F_t+(J_t-J_{t+1})+(E_t-E_{t+1}).}
+\end{equation}
+A zero value of \(F_t\) is equivalent to equality of the posterior given the joint input and the posterior given the new state, almost surely.
+\end{theorem}
+\begin{proof}
+The upper bounds follow by expressing each conditional mutual information as a difference of conditional entropies of the second variable. Nonnegativity and the posterior criterion follow from \eqref{eq:klgain}, applied first to the passage from joint input to the old reading and then to the new reading. The difference of \eqref{eq:acquire} and \eqref{eq:discard} cancels the common joint conditional entropy. Theorem~\ref{thm:log} gives \(\ell_t=H(Y\mid P_t)+J_t+E_t\). Subtract at adjacent times.
+\end{proof}
+
+Suppose the observation is a function of the current state. Then \(G_t=0\), and even a deterministic internal computation that loses some information can lower optimal log loss. It does so exactly when \(J_t-J_{t+1}>F_t\). If the transformation is invertible on the occupied states, \(F_t=0\) as well. Any change of optimal log loss then comes entirely from how closely the decoder family can approximate the posterior. If the families also transform by exact precomposition in both directions, \(J_t=J_{t+1}\). In this last case the only possible improvement of a fitted decoder is a reduction in excess risk.
+
+The terms in \eqref{eq:ledger} have a precise population interpretation. With a fixed family, \(E_t\) includes imperfect fitting and estimation. If the family itself changes, \(J_t-J_{t+1}\) includes changes in decoder capability. Isolating a representation effect therefore requires matched families. A held-out log-loss curve alone does not identify the four terms.
+
+\subsection{A bound that counts repeated evidence once}
+A transformation incurs a price \(c_t\) in the units of prediction loss. One way to define it is \(c_t=\sum_j\lambda_j u_{tj}\), where \(u_{tj}\) records physical or computational resources and the coefficients convert them into an agreed loss penalty. We use nonnegative prices unless otherwise specified. No canonical conversion from seconds, tokens or energy into nats is assumed. For a fixed horizon \(N\), the net improvement in optimal log loss is
+\begin{equation}\label{eq:netpath}
+ L_0-L_N-\sum_{t<N}c_t
+ =\sum_{t<N}(G_t-F_t-c_t)+J_0-J_N .
+\end{equation}
+For fitted predictors add \(E_0-E_N\). The identity telescopes even if the best attainable prediction at an intermediate step is much worse than at either endpoint.
+
+\begin{theorem}[Transcript bound]\label{thm:transcript}
+Let \(T\) be a transcript such that every \(Z_t\) is determined by \((P_0,T)\). Under \eqref{eq:update},
+\begin{align}
+ \sum_{t<N}(G_t-F_t)
+ &= I(Y;T\mid P_0)-I(Y;P_0,T\mid P_N),\label{eq:transcript}\\
+ L_0-L_N &\le J_0+I(Y;T\mid P_0)
+            \le J_0+H(T\mid P_0). \label{eq:ceiling}
+\end{align}
+If the total price is at least the first bound in \eqref{eq:ceiling}, that continuation cannot strictly improve on stopping immediately under optimal decoding.
+\end{theorem}
+\begin{proof}
+Induction shows that \(P_N\) is a function of \((P_0,T)\). Apply the one-step information identity to this composite update and compare with the telescoping sum. The discarded term and \(J_N\) are nonnegative. The weaker entropy bound follows from \(I(Y;T\mid P_0)\le H(T\mid P_0)\).
+\end{proof}
+
+The first bound is attained if the terminal state may retain \((P_0,T)\) and the terminal decoder can produce its posterior. This is an upper benchmark. It can require more memory or a richer decoder than a particular implementation permits.
+
+\lead{Repeated observation}Let \(Y\) be a fair bit. At every step the system observes \(Y\) and immediately resets to a constant state. Each step contributes \(G_t=F_t=\log 2\). The sum of gross gains grows with the horizon while retained information remains zero. The entire transcript consists of repeats of one bit. If the system instead stores the first response, all subsequent observations have zero conditional gain. This is why repeated consultation of a single answer should be evaluated conditionally on what the system still remembers.
+
+\lead{Purely internal reasoning}With no external evidence and no side channel, \(P_N\) is determined by \(P_0\). The maximum possible decrease in optimal log loss is at most \(J_0\). If the original observer already realizes the posterior, no internally computed statistic improves its expected log score. For a restricted observer the gap can be substantial. It is a budget of potential improvement, with no guarantee that the proposed operations can realize it.
+
+\section{The geometric cost of changing accessibility}\label{sec:path}
+An information balance tells us what is available. It does not tell us how far an implementation must move the representations of individual examples. We now select a cost for which an exact answer is possible. Use real predictions, unit Lipschitz decoders and uniform loss throughout Sections~\ref{sec:path} and~\ref{sec:frontier}. Multiplying each metric by the desired slope recovers the scaled formulation of Section~\ref{sec:real}. Write \(D_t=d_{p_t}\) and \(e_t(q)=e_{D_t}(q)\).
+
+\subsection{A fixed question and a changing question}
+Define the directed expansion and the symmetric change by
+\begin{equation}\label{eq:geocost}
+ a_{st}=\tfrac12\max_{x,y}\{D_t(x,y)-D_s(x,y)\},\qquad
+ d_{st}^{\rm obs}=\tfrac12\norm{D_t-D_s}_\infty .
+\end{equation}
+The diagonal makes \(a_{st}\) nonnegative. By Theorem~\ref{thm:gap}, \(a_{st}\) is the largest possible reduction in error of one task. The symmetric cost is the largest absolute change. It is a metric on the induced distance matrices and a pseudometric on readings. A rotation or relabeling that preserves every aligned distance has zero cost.
+
+When the states are already expressed in a common metric space, let \(m_t=\max_x d(p_t(x),p_{t+1}(x))\). This measures actual displacement in those coordinates. A moving coordinate frame can have a large \(m_t\) even when all distances within a frame remain fixed.
+
+\begin{theorem}[Path bounds and equality]\label{thm:path}
+For every fixed real task \(q\),
+\begin{equation}\label{eq:pathineq}
+ e_0(q)-e_N(q)\ \le\ a_{0N}\
+ \le\sum_{t<N}a_{t,t+1}\
+ \le\sum_{t<N}d_{t,t+1}^{\rm obs}\
+ \le\sum_{t<N}m_t .
+\end{equation}
+Only the last inequality needs a common ambient space. The first sum satisfies
+\begin{equation}\label{eq:changingtask}
+ \sum_{t<N}a_{t,t+1}
+ =\max_{q_0,\ldots,q_{N-1}}
+     \sum_{t<N}\bigl(e_t(q_t)-e_{t+1}(q_t)\bigr).
+\end{equation}
+It equals \(a_{0N}\) exactly when there exists a single pair of states attaining the directed maximum at every step. Equivalently, one fixed task attains the maximal drop at every step.
+\end{theorem}
+\begin{proof}
+For a fixed pair, its half-distance increments sum to its endpoint increment. Maximizing after summation cannot exceed summing the maxima. A directed maximum is at most the absolute maximum, and each pairwise distance changes by at most \(2m_t\) by the triangle inequality. Equation~\eqref{eq:directed} supplies the task bounds and a maximizing task independently at each step.
+
+For equality, choose a maximizing endpoint pair. Its nonnegative deficits relative to the step maxima sum to zero exactly when each deficit vanishes. The same argument applies to a task attaining the endpoint maximum, which exists by Theorem~\ref{thm:gap}. Conversely, a common maximizing pair or task telescopes to equality.
+\end{proof}
+
+Consider two states whose separation evolves as \(1,3,1\). The path has symmetric length \(2\) and total directed expansion \(1\), but every fixed task ends with its initial error. A report that chooses a new favorable probe target at every layer can therefore record apparent progress through a cycle. Keeping the task fixed and displaying both the endpoint change and the full path length avoids this ambiguity.
+
+\subsection{The least movement over coordinate systems}
+We now allow a separate isometric copy of each endpoint to be placed in a common space. The placement preserves each endpoint's internal distances while keeping the correspondence of examples fixed. This differs from optimizing over correspondences as in Gromov--Hausdorff geometry \cite{gh}.
+
+\begin{theorem}[Cost of a deterministic path]\label{thm:factor}
+Let \(p,r\) be metric readings, let \(d_*=\tfrac12\norm{d_p-d_r}_\infty\), and set \(n=\abs{\Omega}\).
+The least possible maximum displacement between aligned isometric copies of \(p,r\) equals \(d_*\). It is attained in \(\ell_\infty^{2n}\).
+
+For \(N\ge1\), there is a path of \(N\) deterministic updates between such copies with displacement at most \(b\) at every step if and only if
+\begin{equation}\label{eq:factorpath}
+ p\succeq r\qquad\text{and}\qquad d_*\le Nb.
+\end{equation}
+One may choose every step to have both displacement and symmetric cost \(d_*/N\), retaining all distinctions of \(p\) up to the last step.
+\end{theorem}
+\begin{proof}
+Any common placement with largest displacement \(d\) changes each pairwise distance by at most \(2d\). Thus \(d_*\) is a lower bound. For each state \(z\), write \(u_z(x)=d_p(x,z)\), \(v_z(x)=d_r(x,z)\). A distance-to-anchor function is an exact unit-slope prediction in its own geometry. By Theorem~\ref{thm:gap} and Lemma~\ref{lem:cone}, there exist unit-slope predictions \(\widehat u_z\) through \(r\) and \(\widehat v_z\) through \(p\) within \(d_*\) of \(u_z,v_z\), respectively. Replace each fitted value by its maximum with \(d_*\). This leaves the slope constraint intact. It also preserves the approximation guarantee since the target distances are nonnegative. Each fitted anchor now takes its smallest value \(d_*\) at its own state.
+
+Use two coordinate blocks indexed by \(z\in\Omega\), and put
+\[
+ U(x)=\bigl((u_z(x))_z,(\widehat v_z(x))_z\bigr),\qquad
+ V(x)=\bigl((\widehat u_z(x))_z,(v_z(x))_z\bigr).
+\]
+Every block is nonexpansive in its own source geometry. The exact anchor block attains the source distance by choosing \(z=y\) for a pair \(x,y\). Thus \(U,V\) preserve the two metrics, and their maximum displacement is at most \(d_*\).
+
+Interpolate by \(U_s=(1-s)U+sV\). For \(s<1\), the coordinate \(z=y\) in the first block separates \(x\) from \(y\) by at least \((1-s)d_p(x,y)\), since \(\widehat u_y(y)\) is minimal. Under refinement \(p\succeq r\), every \(U_s\) is also a function of \(p\). Every preterminal reading therefore determines \(p\) and can produce its successor. At the equally spaced times \(t/N\) the maximum movement is \(d_*/N\). The sum of the symmetric costs must be at least \(d_*\) and each is at most \(d_*/N\), so every step attains that value. Necessity follows from transitivity of refinement and the triangle inequality.
+\end{proof}
+
+This result concerns the existence of suitable coordinates and transitions. Its witness may require two coordinates per example and information about both endpoints. A prescribed width, a Euclidean latent space, a shared recurrent update or a particular training procedure may preclude it. The statement does not estimate the time or data required to learn the maps.
+
+\section{The best accessibility attainable under a movement budget}\label{sec:frontier}
+The previous section fixed the destination. Now fix a budget and ask how good a destination can be. Let \(A_p\) consist of the occupied labels of \(p\), with masses \(M_a\). Start from the canonical coordinates \(U_0(x)_z=d_p(x,z)\) in \(\ell_\infty^\Omega\). These coordinates preserve the original distances. A legal step is a deterministic function of the current reading. It may move the point corresponding to \(x\) by at most \(b\ge0\). Define \(e_p(q)=e_{d_p}(q)\) and recall the within-fiber radius \(\rho_p(q)\) from Section~\ref{sec:real}.
+
+\begin{theorem}[Simultaneous accessibility frontier]\label{thm:frontier}
+For every \(k\ge0\) the minimum uniform error after \(k\) legal steps is
+\begin{equation}\label{eq:frontier}
+ \boxed{f_k(q)=\max\{\rho_p(q),\ e_p(q)-kb\}.}
+\end{equation}
+One trajectory, independent of \(q\), attains this minimum for every real task and every \(k\). More generally, an arbitrary family of tasks \(q_j\) can meet tolerances \(\varepsilon_j\) simultaneously at step \(k\) if and only if, for all \(j\),
+\begin{equation}\label{eq:multifit}
+ \rho_p(q_j)\le\varepsilon_j,\qquad
+ e_p(q_j)-\varepsilon_j\le kb .
+\end{equation}
+\end{theorem}
+\begin{proof}
+Every legal trajectory is constant on the original fibers, so no later error can fall below their radius. Equation~\eqref{eq:pathineq} supplies the other lower bound. To attain both, assign each occupied label a nonnegative movement \(s_a\) and define
+\begin{equation}\label{eq:lift}
+ U_s(x)_z=
+ \begin{cases}
+  -s_{p(x)} & p(x)=p(z),\\
+  d_p(x,z)+s_{p(x)} & p(x)\ne p(z).
+ \end{cases}
+\end{equation}
+Between two choices \(s,s'\), point \(x\) moves by \(\abs{s_{p(x)}-s'_{p(x)}}\). For \(p(x)\ne p(y)\), the triangle inequality bounds the new distance by \(d_p(x,y)+s_{p(x)}+s_{p(y)}\). Coordinate \(z=y\) attains this bound. Equal labels stay equal. Thus these positions determine exactly the old partition and the update between any two positions factors through the current one.
+
+At step \(k\) choose \(s_a=kb\) for every label. Every distance across different fibers increases by \(2kb\), while distances within a fiber stay zero. Applying Lemma~\ref{lem:cone} gives \eqref{eq:frontier}. Since the movement rule never uses a task, the two necessary inequalities in \eqref{eq:multifit} are sufficient simultaneously.
+\end{proof}
+
+\lead{A calculated trajectory}Take the four-state \(p,r,z\) of Table~\ref{tab:four}. At unit slope, \eqref{eq:curves} gives the same error \(1/6\) for predicting \(z\) through \(p\) and \(r\). Reading \(z\) itself has zero error. Only the grouped reading has a nonzero radius. With \(b=1/24\), the ordered reading can reach zero error in four steps and the grouped reading cannot improve at all. The initial errors by themselves give no indication of this difference.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=1.46cm,y=0.68cm,font=\small]
+ \foreach \yy/\txt in {0/0,1/{1/24},2/{1/12},3/{1/8},4/{1/6}} {
+   \draw[rulegray,line width=.35pt] (0,\yy)--(6.1,\yy);
+   \node[left] at (-.05,\yy) {\(\txt\)};
+ }
+ \foreach \xx in {0,...,6} \node[below] at (\xx,-.12){\(\xx\)};
+ \draw[muted] (0,4.35)--(0,0)--(6.12,0);
+ \draw[teal,line width=1.65pt] (0,4)--(4,0)--(6,0);
+ \draw[rust,line width=1.45pt,dash pattern=on 5pt off 3pt] (0,4)--(6,4);
+ \foreach \xx in {0,...,4} \fill[teal] (\xx,4-\xx) circle (2pt);
+ \foreach \xx in {1,...,6} \fill[rust] (\xx,4) circle (1.7pt);
+ \foreach \xx in {5,6} \fill[teal] (\xx,0) circle (2pt);
+ \node[text=rust,anchor=south east,font=\small\sffamily] at (6,4.06){Grouped reading};
+ \node[text=teal,anchor=west,font=\small\sffamily] at (2.65,2.02){Ordered reading};
+ \node[rotate=90,font=\small\sffamily,text=muted] at (-1.03,2){Best uniform error};
+ \node[font=\small\sffamily,text=muted] at (3,-1.15){Updates at displacement \(1/24\) per step};
+\end{tikzpicture}
+\caption{Equal present error, different capacity for improvement. The two trajectories start from the same decoder error on the same task. Movement separates occupied labels, while the ambiguity within a label persists.}\label{fig:frontier}
+\end{figure}
+
+\subsection{The average price of improving every task}
+When some labels occur much more frequently than others, the maximum displacement can obscure a cheaper average solution. Let \(\beta\ge0\) be a requested improvement in error units, subject to the within-fiber limit. Require the same deterministic transformation \(r\) to satisfy
+\begin{equation}\label{eq:universal}
+ e_r(q)\le\max\{\rho_p(q),e_p(q)-\beta\}
+ \qquad\text{for every real task }q.
+\end{equation}
+Measure the price by \(\sum_a M_a s_a\), where \(s_a\) is the actual displacement of label \(a\) from its initial distance coordinates. In this problem each \(s_a\) is free. There is no additional pointwise cap of \(\beta\).
+
+\begin{theorem}[Sharp mean movement]\label{thm:mass}
+Let \(M_*=\max_a M_a\). The minimum expected displacement achieving \eqref{eq:universal} in the common coordinate space is
+\begin{equation}\label{eq:mass}
+ \boxed{C_{\rm mean}(\beta)=\beta\min\{1,\ 2(1-M_*)\}.}
+\end{equation}
+The same expression is a lower bound for any common isometric placement.
+\end{theorem}
+\begin{proof}
+Compare any proposed reading with the uniform construction \(s_a=\beta\) from Theorem~\ref{thm:frontier}. By the all-task ordering in \eqref{eq:directed}, condition~\eqref{eq:universal} is equivalent to every cross-fiber distance increasing by at least \(2\beta\). The triangle inequality therefore gives the necessary constraints
+\begin{equation}\label{eq:cover}
+ s_a\ge0,\qquad s_a+s_{a'}\ge2\beta\quad(a\ne a').
+\end{equation}
+The construction in \eqref{eq:lift} attains any feasible vector of displacements. This reduces the optimization to a linear problem.
+
+Choose a label \(i\) with smallest displacement \(u=s_i\). If \(u\ge\beta\), the mean is at least \(\beta\). Otherwise each other label moves by at least \(2\beta-u\). The mean is bounded below by
+\[
+ M_i u+(1-M_i)(2\beta-u)
+ \ \ge\ \min\{\beta,\,2\beta(1-M_i)\}
+ \ \ge\ \min\{\beta,\,2\beta(1-M_*)\}.
+\]
+The first inequality minimizes an affine function over \(0\le u\le\beta\). Two feasible allocations attain the two candidate costs. Move every label by \(\beta\), or leave a most probable label fixed and move all the others by \(2\beta\).
+\end{proof}
+
+For a balanced binary reading the minimum is \(\beta\). For label masses \(0.9,0.1\) it is \(0.2\beta\), achieved by moving only the rare label. For a single occupied label it is zero because every task has already reached its within-fiber limit. In information-theoretic terms the relevant statistic is the min-entropy \(H_\infty(P)=-\log M_*\). Equation~\eqref{eq:mass} can be written as \(\beta\min\{1,2(1-e^{-H_\infty(P)})\}\). This dependence on the largest atom arises from the universal quantifier over tasks. A fixed task or a width constraint gives a different optimization problem.
+
+\subsection{A price for each additional step}
+For a common stopping time chosen in advance and a charge \(c\ge0\) in uniform-error units, the least loss over trajectories of length at most \(N\) is
+\begin{equation}\label{eq:horizon}
+ \min_{0\le k\le N}\{f_k(q)+kc\}.
+\end{equation}
+Indeed \eqref{eq:frontier} bounds every candidate from below, and one trajectory attains all candidates. At \(k<N\) the reduction from one more step is
+\[
+ f_k(q)-f_{k+1}(q)=\min\{b,f_k(q)-\rho_p(q)\}.
+\]
+These reductions are nonincreasing. Stopping at \(k\) is at least as good as every later stop exactly when this reduction is at most \(c\). For the ordered example of Figure~\ref{fig:frontier}, a price of \(1/48\) makes four steps optimal when available. For the grouped example, stop immediately. The rule relies on diminishing marginal gains, a property that general reasoning policies need not have.
+
+\section{Learning a readable feature under a quadratic update cost}\label{sec:learning}
+The geometric construction solves for an entire family of tasks at once. Training usually selects one objective and a set of features that can change. Here we solve a population model in which the designer chooses the path of one real feature. This gives a benchmark for distinguishing error reduction from the cost of a longer learning schedule.
+
+Let \(P\) be a fixed finite observation, \(Y\) a real response, and \(\mu(a)=\E[Y\mid P=a]\). The representation at step \(t\) is \((P,h_t(P))\). Retaining \(P\) preserves the information in the observation. The allowed decoder reads only the new coordinate. Thus changes in its risk measure improvements in this particular form of access. Write
+\[
+ \norm{u}_P^2=\sum_a M_a u(a)^2,\quad
+ V=\E[\Var(Y\mid P)],\quad J_0^{(2)}=\norm{\mu-h_0}_P^2.
+\]
+The starting feature \(h_0\) is fixed. For \(N\) steps and \(\lambda>0\), score a trajectory by
+\begin{equation}\label{eq:objective}
+ \mathcal J_N(h)=\E[(Y-h_N(P))^2]
+       +\lambda\sum_{t<N}\norm{h_{t+1}-h_t}_P^2 .
+\end{equation}
+The first term is the final prediction loss. The second penalizes large per-step changes. It has different units and a different operational meaning from total geometric path length.
+
+\begin{theorem}[Optimal learning schedule]\label{thm:schedule}
+Over freely adjustable features on the occupied labels,
+\begin{equation}\label{eq:schedule}
+ \min_h\mathcal J_N(h)=V+\frac{\lambda}{\lambda+N}J_0^{(2)},\qquad
+ h_t^*=h_0+\frac{t}{\lambda+N}(\mu-h_0),\quad 0\le t\le N .
+\end{equation}
+At the optimum, terminal squared error and unpriced sum of squared movements are respectively
+\begin{equation}\label{eq:splitenergy}
+ V+\frac{\lambda^2}{(\lambda+N)^2}J_0^{(2)}
+ \quad\text{and}\quad
+ \frac{N}{(\lambda+N)^2}J_0^{(2)}.
+\end{equation}
+\end{theorem}
+\begin{proof}
+Use the conditional-mean decomposition of Theorem~\ref{thm:square}. Put \(v=(\mu-h_0)/(\lambda+N)\) and \(\delta_t=h_{t+1}-h_t\). Expanding squares and using \(\sum_{t<N}\delta_t=h_N-h_0\) gives the identity
+\[
+ \mathcal J_N(h)-V-\frac{\lambda}{\lambda+N}J_0^{(2)}
+ =\norm{\mu-h_N-\lambda v}_P^2
+     +\lambda\sum_{t<N}\norm{\delta_t-v}_P^2 .
+\]
+The right-hand side is nonnegative. Taking all \(\delta_t=v\) makes it zero. Substitution gives \eqref{eq:splitenergy}, including \(N=0\).
+\end{proof}
+
+\lead{Why the horizon matters}Dividing a prescribed displacement into many small steps can make its summed squared increments arbitrarily cheap. This is a consequence of the chosen cost. For a fixed elapsed physical time, discretizing a squared-speed integral requires an inverse time-step factor. For a discrete learner that pays per update we can instead charge \(c>0\) for every step. The best total score at horizon \(N\) becomes \(B_N=V+\lambda J_0^{(2)}/(\lambda+N)+Nc\). The benefit from adding a step and reoptimizing the whole path is
+\begin{equation}\label{eq:marginal}
+ B_N-B_{N+1}
+ =\frac{\lambda J_0^{(2)}}{(\lambda+N)(\lambda+N+1)}-c .
+\end{equation}
+The fraction decreases with \(N\), so the first horizon at which it falls to or below \(c\) is optimal. At equality two adjacent horizons tie. This compares plans fitted from the same starting point. The optimal \(N\)-step schedule need not be a prefix of the optimal \((N+1)\)-step schedule.
+
+For example, at \(\lambda=2\), \(J_0^{(2)}=1\) and \(c=0.05\), the gross benefit from a fourth step is \(2/(5\cdot6)\), and that from a fifth is \(2/(6\cdot7)\). Thus four steps minimize the total objective. The conditional mean is known in this calculation. Estimating it from examples, sharing parameters between labels or constraining the class of updates can introduce extra error. Equation~\eqref{eq:schedule} is a lower benchmark under those restrictions.
+
+\section{Reasoning as a decision to continue or stop}\label{sec:reasoning}
+A reasoning process can choose among computing on the current state, asking for an observation, or returning a prediction. An early operation may improve a later opportunity without improving the answer immediately. We model this explicitly using finite-horizon dynamic programming \cite{bertsekas,hay}.
+
+Let \(s\) denote the controller's information state. It can contain a posterior distribution, an available representation, a history or a remaining resource budget. In the decision model, \(R(s)\) is the expected loss of stopping, conditional on the controller's information. A decision uses a finite action set and a finite observed outcome set. Given \(s,a\), outcome \(o\) has probability \(\pi(o\mid s,a)\), and the next state is \(T(s,a,o)\). Let \(c(s,a)\ge0\) be the price of the action. A state must supply sufficient information for this transition law and the terminal loss. A hidden target unavailable to the controller cannot be used in choosing the action.
+
+\begin{theorem}[Continuation value and stopping certificate]\label{thm:decision}
+The minimum expected total price plus terminal loss with at most \(n\) further actions satisfies
+\begin{align}
+ V_0(s)&=R(s),\nonumber\\
+ V_{n+1}(s)&=\min\left\{R(s),\ \min_a
+ \left[c(s,a)+\sum_o\pi(o\mid s,a)V_n(T(s,a,o))\right]\right\}.\label{eq:bellman}
+\end{align}
+It is attained by a deterministic feedback policy and is nonincreasing in \(n\). If \(W\le R\) and, for every \(s,a\),
+\begin{equation}\label{eq:certificate}
+ W(s)\le c(s,a)+\sum_o\pi(o\mid s,a)W(T(s,a,o))+\delta,\qquad \delta\ge0,
+\end{equation}
+then \(V_n(s)\ge W(s)-n\delta\). In particular \(W(s)=R(s)\) with \(\delta=0\) certifies optimal stopping at \(s\) for every finite horizon.
+\end{theorem}
+\begin{proof}
+A plan either stops or chooses an action followed by a continuation for each possible observed outcome. Induction bounds each continuation below by its value and realizes that value by an attaining plan. Finite action sets supply a minimizing action. Adding an optional step retains all previous plans, proving monotonicity. For the certificate, start at \(V_0=R\ge W\). If \(V_n\ge W-n\delta\), normalized probabilities and \eqref{eq:certificate} bound every continuation term below by \(W-(n+1)\delta\). The stop term has the same lower bound.
+\end{proof}
+
+\subsection{Why an unproductive step can be worth taking}
+In a deterministic three-stage example, let the terminal risks be \(1,1,0\) and each transition cost \(1/4\). With one action available, paying \(1/4\) leaves loss \(1\). With two actions, reaching the final state costs \(1/2\) in total and yields zero terminal risk. At the initial state the values for horizons zero, one and two are \(1,1,1/2\). This is the smallest kind of example in which a decision based only on immediate improvement misses an advantageous two-step continuation.
+
+There is a direct information-theoretic realization. Take independent fair bits \(A,B\), target \(Y=A\mathbin{\mathrm{xor}}B\), and let the controller reveal \(A\) first and then \(B\). Use log loss in bits for this example. The first observation carries no marginal information about \(Y\), while the second contributes one conditional bit. The risk pattern is exactly \(1,1,0\). With both bits already in memory, a decoder restricted to reading either coordinate also has one bit of residual log loss. Writing the parity into a newly readable coordinate can reduce that loss to zero with no new target information. These are two different explanations for the same observed risk change.
+
+\subsection{Combining information bounds and decision costs}
+Here we specialize to population log loss with optimal decoding at the stopping state. For a fixed policy with a bounded stopping time, pad the stopped trajectory with unchanged states, constant observations and zero cost. Apply Theorem~\ref{thm:transcript} to the resulting fixed horizon. A random transcript must include the identities of requested observations and any relevant branches. Action selection and termination can themselves reveal information. Include the branch and stopping time in the terminal reading when they are available to the final decoder. If every continuing policy has expected price at least the corresponding information ceiling, immediate stopping is optimal. A bound for one preselected policy eliminates only that policy. When the immediate decision uses a fitted decoder, add its excess \(E_0\) to the ceiling. No such entropy ceiling is implied for an arbitrary terminal loss in \eqref{eq:bellman}.
+
+For a recurrent model, the controller could choose another latent update, read a retrieved document or stop. The loss of stopping must reflect the output rule actually available to the system. If adaptive routing depends on extra variables, those variables belong in the controller state. Equation~\eqref{eq:bellman} describes the best decision given a transition model. It provides no estimate of that model from data and no guarantee that one more inference step improves the answer.
+
+\section{A test on learned representations}\label{sec:digits}
+The preceding results predict that a statement such as “training made parity more accessible” needs a specified observer. We test how sensitive the conclusion is to that choice. We follow a network during supervised digit classification and ask a separate question about its hidden representation. Can a reader tell whether the digit is odd? We measure held-out average predictive performance and the best uniform fit with a fixed slope budget. The two experiments share images, target and representation. They differ in decoder, loss and evaluation procedure.
+
+\subsection{Design and measurements}
+We use the \(1{,}797\) images bundled with \code{sklearn.datasets.load_digits}, the test portion of the UCI optical digit data \cite{uci,skdigits}. We repartition this collection for a representation study. These results do not use the original benchmark split. A digit-stratified split assigns 900 images to training the representation, 448 to fitting a probe and 449 to evaluation. The partition is fixed across ten initializations. The split is by image, with no claim of independence across writers.
+
+The classifier has 64 input values, a 32-unit hyperbolic tangent layer and a ten-way softmax output. We center pixels by their representation-training means and divide by 16. We train for 30 epochs by cross-entropy with Adam \cite{adam}, using learning rate \(0.01\) and minibatches of at most 64. For each seed a control preserves the initial parameters and order of examples but permutes the digit labels used for representation training. Both arms use the correct parity labels for probing. Parity is a coarsening of the training labels. This is a test of access to related information, with no claim of transfer to unrelated domains.
+
+At epochs \(0,1,3,10,30\), freeze the hidden vectors \(h_t\). On the probe-fitting set \(B\) compute their mean \(\bar h_t\) and root mean square radius \(s_t\). The primary coordinates are
+\[
+ z_t(x)=\frac{h_t(x)-\bar h_t}{s_t},\qquad
+ s_t^2=\frac{1}{\lvert B\rvert}\sum_{x\in B}\norm{h_t(x)-\bar h_t}_2^2 .
+\]
+This convention compares shapes at a common typical radius. The probe is logistic regression with a free intercept. Its training objective is summed binary log loss plus half the squared slope norm. We report mean unpenalized log loss on the 449 held-out images, in nats per image. A new probe is fit at each checkpoint.
+
+For the second measurement, take the evaluation images themselves as a finite labeled population. With \(q(x)\in\{0,1\}\) the true parity and \(D_t(x,y)=\norm{z_t(x)-z_t(y)}_2\), Lemma~\ref{lem:cone} gives
+\begin{equation}\label{eq:emp}
+ e_t(q)=\tfrac12\left(1-\min_{q(x)\ne q(y)}D_t(x,y)\right)_+,\qquad
+ (v)_+=\max(0,v).
+\end{equation}
+This quantity uses the evaluation labels to calculate an optimum on that finite set. It is a diagnostic of geometry. It does not estimate the test loss of an independently trained Lipschitz predictor. We compute all \(100{,}576\) pair distances, including \(50{,}394\) opposite-parity pairs, for each primary checkpoint and seed.
+
+\subsection{Training helped one observer and hindered another}
+Table~\ref{tab:digits} reports means and sample standard deviations over the ten seeds. From initialization to epoch 30, true-label training reduced parity log loss in all ten runs. The mean paired change was \(-0.0997\) nats with standard deviation \(0.0276\). Mean parity accuracy increased from \(85.52\%\) to \(89.56\%\). In those same runs, unit-slope uniform error increased by \(0.0835\) on average, with standard deviation \(0.0213\). The mean closest opposite-parity distance fell from \(0.5227\) to \(0.3558\). The average of the per-run median nearest opposite-parity distances rose from \(0.8533\) to \(0.8753\). A small number of closely spaced examples can therefore matter disproportionately to a uniform guarantee.
+
+\begin{table}[ht]
+\centering
+\caption{Digit parity at fixed root mean square radius. Entries show mean \(\pm\) sample standard deviation across ten seeds on one image split. Lower values mean smaller errors in each of the last two columns. The initialized network is shared by the two arms.}\label{tab:digits}
+\smallskip\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrr@{}}
+\toprule
+Training labels & Epoch & Probe log loss (nats) & Unit-slope uniform error\\
+\midrule
+Shared start & 0 & \(0.3524\pm0.0285\) & \(0.2386\pm0.0180\)\\
+True & 1 & \(0.3305\pm0.0155\) & \(0.2806\pm0.0187\)\\
+True & 3 & \(0.2998\pm0.0094\) & \(0.2974\pm0.0174\)\\
+True & 10 & \(0.2671\pm0.0075\) & \(0.2991\pm0.0143\)\\
+True & 30 & \(0.2528\pm0.0044\) & \(0.3221\pm0.0259\)\\
+\midrule
+Permuted & 30 & \(0.3721\pm0.0212\) & \(0.2232\pm0.0169\)\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+At epoch 30 the paired true-minus-permuted contrast was \(-0.1193\pm0.0230\) nats for the probe and \(+0.0989\pm0.0222\) for uniform error. The fits under permuted labels reached a mean training accuracy of \(27.9\%\) against those labels, compared with \(100\%\) in the true-label condition. This control matches initialization, data and update count, while leaving the achieved training fit unequal.
+
+\begin{figure}[ht]\centering
+\begin{tikzpicture}[x=1cm,y=1cm,font=\footnotesize\sffamily]
+\begin{scope}[xshift=0.0cm]
+\node[font=\small\sffamily\bfseries] at (2.52,4.15) {Held-out log loss (nats)};
+\draw[rulegray,line width=.4pt] (0,0.0000)--(5.15,0.0000);
+\node[left] at (-.04,0.0000){0.20};
+\draw[rulegray,line width=.4pt] (0,0.8295)--(5.15,0.8295);
+\node[left] at (-.04,0.8295){0.25};
+\draw[rulegray,line width=.4pt] (0,1.6591)--(5.15,1.6591);
+\node[left] at (-.04,1.6591){0.30};
+\draw[rulegray,line width=.4pt] (0,2.4886)--(5.15,2.4886);
+\node[left] at (-.04,2.4886){0.35};
+\draw[rulegray,line width=.4pt] (0,3.3182)--(5.15,3.3182);
+\node[left] at (-.04,3.3182){0.40};
+\draw[muted,line width=.4pt] (0,3.68)--(0,0)--(5.2,0);
+\node[below] at (0.20,-.03) {0};
+\node[below] at (1.40,-.03) {1};
+\node[below] at (2.60,-.03) {3};
+\node[below] at (3.80,-.03) {10};
+\node[below] at (5.00,-.03) {30};
+\node[text=muted] at (2.6,-.7) {Training epoch};
+\draw[teal,line width=1.18pt,solid] (0.200,2.5291)--(1.400,2.1653)--(2.600,1.6560)--(3.800,1.1134)--(5.000,0.8756);
+\draw[ink,line width=.53pt] (0.200,2.0568)--(0.200,3.0014) (0.135,2.0568)--(0.265,2.0568) (0.135,3.0014)--(0.265,3.0014);
+\fill[ink] (0.200,2.5291) circle (1.55pt);
+\draw[teal,line width=.53pt] (1.400,1.9080)--(1.400,2.4225) (1.335,1.9080)--(1.465,1.9080) (1.335,2.4225)--(1.465,2.4225);
+\fill[teal] (1.400,2.1653) circle (1.55pt);
+\draw[teal,line width=.53pt] (2.600,1.5003)--(2.600,1.8117) (2.535,1.5003)--(2.665,1.5003) (2.535,1.8117)--(2.665,1.8117);
+\fill[teal] (2.600,1.6560) circle (1.55pt);
+\draw[teal,line width=.53pt] (3.800,0.9894)--(3.800,1.2375) (3.735,0.9894)--(3.865,0.9894) (3.735,1.2375)--(3.865,1.2375);
+\fill[teal] (3.800,1.1134) circle (1.55pt);
+\draw[teal,line width=.53pt] (5.000,0.8025)--(5.000,0.9486) (4.935,0.8025)--(5.065,0.8025) (4.935,0.9486)--(5.065,0.9486);
+\fill[teal] (5.000,0.8756) circle (1.55pt);
+\draw[rust,line width=1.18pt,dash pattern=on 4pt off 2pt] (0.200,2.5291)--(1.400,2.4456)--(2.600,2.6214)--(3.800,2.9219)--(5.000,2.8557);
+\draw[rust,line width=.53pt] (1.400,1.9952)--(1.400,2.8960) (1.335,1.9952)--(1.465,1.9952) (1.335,2.8960)--(1.465,2.8960);
+\fill[rust] (1.400,2.4456) circle (1.55pt);
+\draw[rust,line width=.53pt] (2.600,2.1064)--(2.600,3.1364) (2.535,2.1064)--(2.665,2.1064) (2.535,3.1364)--(2.665,3.1364);
+\fill[rust] (2.600,2.6214) circle (1.55pt);
+\draw[rust,line width=.53pt] (3.800,2.4272)--(3.800,3.4167) (3.735,2.4272)--(3.865,2.4272) (3.735,3.4167)--(3.865,3.4167);
+\fill[rust] (3.800,2.9219) circle (1.55pt);
+\draw[rust,line width=.53pt] (5.000,2.5040)--(5.000,3.2073) (4.935,2.5040)--(5.065,2.5040) (4.935,3.2073)--(5.065,3.2073);
+\fill[rust] (5.000,2.8557) circle (1.55pt);
+\end{scope}
+\begin{scope}[xshift=7.0cm]
+\node[font=\small\sffamily\bfseries] at (2.52,4.15) {Optimal uniform error};
+\draw[rulegray,line width=.4pt] (0,0.0000)--(5.15,0.0000);
+\node[left] at (-.04,0.0000){0.16};
+\draw[rulegray,line width=.4pt] (0,0.8295)--(5.15,0.8295);
+\node[left] at (-.04,0.8295){0.21};
+\draw[rulegray,line width=.4pt] (0,1.6591)--(5.15,1.6591);
+\node[left] at (-.04,1.6591){0.26};
+\draw[rulegray,line width=.4pt] (0,2.4886)--(5.15,2.4886);
+\node[left] at (-.04,2.4886){0.31};
+\draw[rulegray,line width=.4pt] (0,3.3182)--(5.15,3.3182);
+\node[left] at (-.04,3.3182){0.36};
+\draw[muted,line width=.4pt] (0,3.68)--(0,0)--(5.2,0);
+\node[below] at (0.20,-.03) {0};
+\node[below] at (1.40,-.03) {1};
+\node[below] at (2.60,-.03) {3};
+\node[below] at (3.80,-.03) {10};
+\node[below] at (5.00,-.03) {30};
+\node[text=muted] at (2.6,-.7) {Training epoch};
+\draw[teal,line width=1.18pt,solid] (0.200,1.3045)--(1.400,2.0016)--(2.600,2.2792)--(3.800,2.3076)--(5.000,2.6897);
+\draw[ink,line width=.53pt] (0.200,1.0058)--(0.200,1.6033) (0.135,1.0058)--(0.265,1.0058) (0.135,1.6033)--(0.265,1.6033);
+\fill[ink] (0.200,1.3045) circle (1.55pt);
+\draw[teal,line width=.53pt] (1.400,1.6913)--(1.400,2.3119) (1.335,1.6913)--(1.465,1.6913) (1.335,2.3119)--(1.465,2.3119);
+\fill[teal] (1.400,2.0016) circle (1.55pt);
+\draw[teal,line width=.53pt] (2.600,1.9910)--(2.600,2.5674) (2.535,1.9910)--(2.665,1.9910) (2.535,2.5674)--(2.665,2.5674);
+\fill[teal] (2.600,2.2792) circle (1.55pt);
+\draw[teal,line width=.53pt] (3.800,2.0702)--(3.800,2.5450) (3.735,2.0702)--(3.865,2.0702) (3.735,2.5450)--(3.865,2.5450);
+\fill[teal] (3.800,2.3076) circle (1.55pt);
+\draw[teal,line width=.53pt] (5.000,2.2602)--(5.000,3.1191) (4.935,2.2602)--(5.065,2.2602) (4.935,3.1191)--(5.065,3.1191);
+\fill[teal] (5.000,2.6897) circle (1.55pt);
+\draw[rust,line width=1.18pt,dash pattern=on 4pt off 2pt] (0.200,1.3045)--(1.400,1.4776)--(2.600,1.4029)--(3.800,1.1257)--(5.000,1.0482);
+\draw[rust,line width=.53pt] (1.400,1.0518)--(1.400,1.9034) (1.335,1.0518)--(1.465,1.0518) (1.335,1.9034)--(1.465,1.9034);
+\fill[rust] (1.400,1.4776) circle (1.55pt);
+\draw[rust,line width=.53pt] (2.600,0.9342)--(2.600,1.8716) (2.535,0.9342)--(2.665,0.9342) (2.535,1.8716)--(2.665,1.8716);
+\fill[rust] (2.600,1.4029) circle (1.55pt);
+\draw[rust,line width=.53pt] (3.800,0.8584)--(3.800,1.3929) (3.735,0.8584)--(3.865,0.8584) (3.735,1.3929)--(3.865,1.3929);
+\fill[rust] (3.800,1.1257) circle (1.55pt);
+\draw[rust,line width=.53pt] (5.000,0.7685)--(5.000,1.3279) (4.935,0.7685)--(5.065,0.7685) (4.935,1.3279)--(5.065,1.3279);
+\fill[rust] (5.000,1.0482) circle (1.55pt);
+\end{scope}
+\draw[teal,line width=1.2pt] (2.33,-1.39)--(3.04,-1.39);
+\node[right] at (3.12,-1.39){True labels};
+\draw[rust,line width=1.2pt,dash pattern=on 4pt off 2pt] (6.8,-1.39)--(7.5,-1.39);
+\node[right] at (7.58,-1.39){Permuted labels};
+\end{tikzpicture}
+\caption{Two measures of access to parity during training. Whiskers span one sample standard deviation over seeds. Checkpoints are equally spaced for display. Each panel has its own vertical scale. Lower values are better within each panel.}\label{fig:digits}
+\end{figure}
+
+Every evaluated representation had distinct vectors for all 449 images, checked numerically. Thus on this empirical population the partition alone separated all examples and each evaluation label could be recovered by a lookup table. This tautological empirical fact carries no guarantee of generalization to a new image. It explains why the partition is uninformative about the variation in probe performance here.
+
+\subsection{A change in units reverses the geometric conclusion}
+We performed two follow-up checks after observing the main result. We repeated the paired experiment on four additional image splits, and recalculated uniform error using the initial radius \(s_0\) at every checkpoint. The latter choice preserves absolute expansion in the original units. Table~\ref{tab:scale} reports final minus initial changes averaged over seeds for the true-label arm.
+
+\begin{table}[ht]
+\centering
+\caption{Sensitivity to image split and coordinate scale. The first column of changes always uses the normalized probe. The last two columns recalculate the same geometric diagnostic using different units. Negative entries indicate improvement.}\label{tab:scale}
+\smallskip\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrr@{}}
+\toprule
+Image split & \(\Delta\) probe loss & \(\Delta e\) at current radius & \(\Delta e\) at initial radius\\
+\midrule
+Primary & \(-0.0997\) & \(+0.0835\) & \(-0.1633\)\\
+Additional 1 & \(-0.1120\) & \(+0.0557\) & \(-0.2208\)\\
+Additional 2 & \(-0.1197\) & \(+0.0129\) & \(-0.2424\)\\
+Additional 3 & \(-0.1148\) & \(+0.0325\) & \(-0.2326\)\\
+Additional 4 & \(-0.1193\) & \(+0.0642\) & \(-0.2011\)\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+On the primary split the mean radius grew from \(1.6175\) to \(3.8940\). The initial-radius convention multiplies distances in the primary chart by \(s_t/s_0\) for each run. At a fixed numerical slope this increases the permitted response variation. The sign change is therefore consistent with Theorem~\ref{thm:gap}. The two conventions answer different questions. One assesses separation relative to current representation size. The other lets the decoder benefit from growth in the original scale. Normalization is part of the definition of the observer.
+
+\subsection{How much of the path is visible at the endpoints?}
+For each primary trajectory we measured the costs in \eqref{eq:pathineq} over the four intervals between recorded checkpoints. For true-label training, the mean absolute endpoint cost was \(0.5646\), the summed symmetric cost was \(0.9976\), and the sum of maximum displacements in the recorded coordinates was \(2.7502\). The directed endpoint bound was \(0.4273\), compared with a sum of directed step bounds of \(0.9766\). The fixed parity task itself had a negative mean uniform improvement of \(-0.0835\). Parity therefore fell well short of the best attainable reduction on average.
+
+The inequalities were checked on each trajectory before averaging. They apply to the specified checkpoints and labeled examples. Skipping intermediate updates can only shorten the measured path relative to a finer sequence in the same metric. Neither this path length nor the number of training updates measures elapsed inference time. The extra splits reuse images, and seed variation measures sensitivity to fitting on the selected partitions. There is no basis here for treating the runs as independent samples of new data sets.
+
+\section{Implications for AI and information theory}\label{sec:discussion}
+\subsection{What a decrease in loss can establish}
+When a student reorganizes the swatches in the opening example, the observer may use the new chart more effectively without acquiring an additional fact about the colors. An AI system poses the same identification problem on a larger scale. A fall in loss provides evidence of an improvement for the measured observer under the chosen evaluation law. To infer the mechanism, one must control what evidence entered the state and which part of the readout changed.
+
+\begin{table}[ht]
+\centering\small
+\caption{Questions for a representation or reasoning study. Each conclusion is conditional on the intervention or measurement in the middle column.}\label{tab:implications}
+\smallskip
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{.225\linewidth}>{\raggedright\arraybackslash}p{.355\linewidth}>{\raggedright\arraybackslash}p{.345\linewidth}@{}}
+\toprule
+Question & Comparison & Defensible interpretation\\
+\midrule
+Was evidence acquired? & Compare the augmented input \((P_t,Z_t)\) with \(P_t\) under matched evaluation. & The ideal log-loss reduction is \(G_t\). With fitted observers it also includes approximation and fitting changes.\\[4pt]
+Was evidence lost? & Compare \((P_t,Z_t)\) with \(P_{t+1}\) on the same targets. & The ideal loss increase is \(F_t\). A restricted predictor can improve at the same time.\\[4pt]
+Did access improve? & Fix the target, decoder budget, normalization and loss across layers. & A decrease in optimal error is an accessibility gain for that observer.\\[4pt]
+Does the model use the feature? & Perturb the feature, include matched controls, and measure the actual output. & Successful probing motivates the intervention. Its causal interpretation depends on what else the perturbation changes.\\[4pt]
+Is another step worthwhile? & Compare continuing with stopping on the same tasks, including resource charges. & The expected continuation value includes the effect on later actions.\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{A testable protocol for reasoning systems}
+A useful next experiment would randomize the permitted number of recurrent updates for the same prompts. Keep the prompt and context available in every arm. Separate internal computation from an arm that receives an additional observation. Match that arm with an irrelevant observation of comparable length to control for added processing. For each prefix, evaluate the deployed answer and a separately fitted, fixed-capacity probe on tasks held out by problem family. Record action counts, measured latency and memory use alongside prediction scores. A common set of examples allows the geometric comparison of Section~\ref{sec:path} at each depth.
+
+Under this protocol one can test whether a measured readout improves before the deployed answer does, whether access to one property is traded for another, and whether a controller can choose when to stop on new task families. An intervention on the candidate feature with behavior measured downstream is still needed to support a claim of use \cite{amnesic}. A probe trained on final answers could exploit an incidental correlate. No language-model or human reasoning experiment was performed in this study.
+
+\subsection{Assumptions that matter}
+The sharp frontier permits one distance coordinate per state without charging for dimension. A fixed architecture or Euclidean norm can make the optimum more expensive. Movement, log loss and elapsed time measure different effects. A large path length alone gives no evidence of useful reasoning.
+
+Population conditional entropies and optimal risks can be much harder to estimate than a fitted loss. We can measure distances between sampled examples, while complete task profiles may be impractical. Finite-sample results for partial profiles would make the inverse theory more useful in experiments.
+
+Three further problems follow from the proofs. What is the exact simultaneous improvement for fixed-width Euclidean features? Which partial sets of labeled questions can recover an aligned distance matrix to prescribed accuracy? How should the information ceiling change when two statistical experiments share only a stochastic coupling? Comparison of experiments \cite{blackwell,deficiency} supplies a starting point for the last question.
+
+\section{Conclusion}\label{sec:conclusion}
+A representation can make a question easier to answer by changing which distinctions are close together, even when it retains exactly the same information about the target. The dynamic theory puts a price on this observation. Under bounded displacement, the best scalar uniform error falls linearly until it reaches the ambiguity within the original observation. Under quadratic feature-update costs, a different law governs the optimal learning horizon. Under logarithmic loss, the contributions from evidence, retention and readout quality can be separated when the requisite population quantities are known.
+
+The digit study gives a concrete reason to specify the observer. Training improved held-out parity prediction while worsening a scale-normalized worst-case guarantee. Preserving the initial measurement units reversed that second conclusion. A claim of improved reasoning is therefore most informative when it names the task, the available evidence, the decoder, the units of the representation and the price of continuing.
+
+\clearpage
+\appendix
+\section{Formal verification and reproducibility}\label{sec:verification}
+The companion archive \code{Shade-Theory-Lean.zip} contains the proof sources, an index of declarations, a dependency report, exact-arithmetic scripts, and the earlier manuscripts and the digit study. The article and the supplement use different notation for two objects. The supplement's \(D\) is \(D_{\rm ch}\) here, and its \(E\) is \(E_{\rm aff}\).
+
+\subsection{Coverage of the formal results}
+The project uses Lean 4.19.0 and mathlib v4.19.0. It contains 10 modules on dynamics with 131 public theorem and lemma declarations, 24 on information with 311, and 41 earlier modules with 347. The total of 789 includes intermediate lemmas and alternative formulations. The index \code{declarations.tsv} pairs each declaration with its source file. Selected entries below are relative to the namespace \code{ShadeInfo}.
+
+\begin{table}[ht]
+\centering\small
+\caption{Entry points for inspecting or extending the formal statements.}\label{tab:lean}
+\smallskip
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}ll@{}}
+\toprule
+Article result & Lean declaration\\
+\midrule
+Simulation, Theorem~\ref{thm:simulation} & \code{Access.risk_comparison_iff}\\
+Directed comparison, \eqref{eq:directed} & \code{Lip.profile_gap_max}\\
+Bounded tasks, Theorem~\ref{thm:gap} & \code{Lip.bounded_profile_abs_max}\\
+Mass threshold, Lemma~\ref{lem:mass} & \code{Entropy.cond_lt_iff_refines}\\
+Transfer, Theorem~\ref{thm:transfer} & \code{Bridge.sharp_transfer}\\
+Binary tasks, \eqref{eq:binary} & \code{Lip.binary_reconstruct}\\
+Grid reconstruction, \eqref{eq:gridrecover} & \code{Lip.quantized_reconstruct}\\
+Shifted comparison, \eqref{eq:gridshift} & \code{Lip.quantized_shift_iff}\\
+Sharp upper bound, \eqref{eq:sharpgrid} & \code{Lip.finite_resolution}\\
+Attainment at unit scale & \code{Resolution.attains_resolution}\\
+Imperfect agreement, \eqref{eq:noisy} & \code{Lip.noisy_resolution}\\
+Squared-loss comparison, \eqref{eq:squarecomparison} & \code{Risk.comparison_iff}\\
+Entropy and ambiguity, \eqref{eq:bound} & \code{Synthesis.combined_bound}\\
+Log-loss gain, \eqref{eq:klgain} & \code{LogLoss.conditional_gap}\\
+Baseline decomposition, \eqref{eq:usable} & \code{Comparison.usable_identity}\\
+Classification bounds, \eqref{eq:fano} & \code{Classify.bayes_bounds}\\
+Four-state reversal & \code{Four.risk_reversal}\\
+Continuous calibration, \eqref{eq:calibration} & \code{Calibration.affine_transfer}\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+For the sharp bound the formal argument controls the number of distinct levels of a potential derived from the distance to an anchor and the shortest-path cost. This avoids choosing a simple path explicitly. The matching example uses a real reading on \(n\) states and realizes the capped distance by a vector of distances to the other states with the supremum norm. The formal witness has unit grid step. The rescaling to general \(\Delta\) and the attainment argument for imperfect agreement are given in the text. The formal statements include the general upper bound for every \(\eta\ge0\).
+
+\begin{table}[ht]
+\centering\small
+\caption{Formal entry points for the dynamics. The namespace prefix is \code{ShadeInfo}.}\label{tab:dynamicproofs}
+\smallskip
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}ll@{}}
+\toprule
+Article result & Lean declaration\\
+\midrule
+Content and log-loss identities & \code{Ledger.content_step}, \code{Ledger.fitted_balance}\\
+Net gain along a path & \code{Ledger.path_balance}\\
+Reused evidence & \code{Ledger.reacquisition_bound}\\
+Transcript ceiling and stopping & \code{Ledger.stop_certificate}\\
+Task choice along a path & \code{Path.varying_task_max}\\
+Equality for a fixed task & \code{Path.common_task_iff}\\
+Least aligned movement & \code{Alignment.least_movement}\\
+Deterministic path criterion & \code{Factor.deterministic_iff}\\
+Uniform expansion & \code{Frontier.uniform_frontier}\\
+Joint task feasibility & \code{Frontier.uniform_feasible_iff}\\
+Minimum mean displacement & \code{MassCost.universal_minimum}\\
+Sequential frontier & \code{Horizon.exact_horizon}\\
+Charged stopping time & \code{Horizon.charged_horizon}\\
+Learning schedule & \code{Learning.learning_optimum}\\
+Optimal charged horizon & \code{Learning.global_fit}\\
+Optional decisions & \code{Decision.bellman_optimal}\\
+Approximate certificate & \code{Decision.certificate}\\
+Delayed benefit & \code{Decision.delayed_example}\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+The dynamic formalization proves the fitted-risk identity, its optimal multi-step counterpart, the information bounds, the scalar geometric path and movement criteria, the exact weighted and sequential frontiers, the quadratic optimum and the finite-horizon decision results. Distances in the geometric modules use unit slope. The endpoint statements in Lean take both readings in a common metric type. Readings with different target spaces can first be embedded by their respective distance-to-anchor vectors in a common supremum space. For the minimum mean cost, label weights are direct inputs to the formal theorem, and the label type is the occupied image.
+
+The expression in min-entropy notation, the substitution for the two terms in \eqref{eq:splitenergy}, the interpretation of the two-bit example and the application to a stopped transcript are written consequences. The delayed three-stage cost example is checked in Lean. Neural training, plots and measured losses are numerical results. Neither a model of language-model cognition nor a causal use of parity by the trained network is asserted or formalized.
+
+\subsection{Checks and scope}
+The project builds against a locally cached copy of the pinned release. The distributed configuration points to the upstream mathlib repository. The audit runs \code{#print axioms} on the public statements. The recorded dependencies are drawn from \code{propext}, \code{Classical.choice} and \code{Quot.sound}. No proof placeholders are used. The compilation and audit check the formal statements. They leave the literature interpretation, the choice of model and the correspondence with an empirical application to the reader's judgment.
+
+The continuous-parameter variation of the four-state example, the counting argument in Section~\ref{sec:enumerate}, and the arithmetic enumeration are separate written or computational results. The formalized four-state comparison is for the displayed rational task. The calibration supplement identifies its own distinctions between formal statements, written analytic estimates and restricted numerical searches.
+
+To reproduce the finite counts, run \code{enumerate_profiles.py} and \code{check_resolution.py} from the archive's \code{replication} directory with Python 3. The scripts require only the standard library. The first writes the full profiles and counts, and the second records the finite sharpness checks. The project README gives the build commands, the column units and the ordering of the tasks.
+
+The training study uses Python 3.12.16, NumPy 2.3.5, SciPy 1.17.0 and scikit-learn 1.8.0. In \code{replication/dynamic}, run \code{digits.py} before \code{sensitivity.py}. Saved split indices, raw per-checkpoint results, per-run contrasts and aggregate tables support inspection without retraining. Seeds run from 0 to 9. The README states the initialization, update and probing conventions.
+
+\lead{Provenance}Ephraim Hallford proposed the swatch analogy and the name Shade Theory. Mathematical development, drafting and code preparation for this research manuscript used AI assistance. The digit data are supplied with scikit-learn \cite{uci,skdigits}. The other numerical examples use explicitly defined finite populations.
+
+\phantomsection\addcontentsline{toc}{section}{References}
+\renewcommand{\refname}{References}
+\begin{thebibliography}{99}
+\small
+\setlength{\itemsep}{5pt plus 1pt}
+\bibitem{shannon}
+C. E. Shannon. \doi{10.1002/j.1538-7305.1948.tb01338.x}{A mathematical theory of communication}. \emph{Bell System Technical Journal} 27 (1948), 379--423 and 623--656.
+\bibitem{cover}
+T. M. Cover and J. A. Thomas. \doi{10.1002/047174882X}{\emph{Elements of Information Theory}}. 2nd ed., Wiley, 2006, Chapter 2.
+\bibitem{lattice}
+C. E. Shannon. \doi{10.1109/TIT.1953.1188572}{The lattice theory of information}. \emph{Transactions of the IRE Professional Group on Information Theory} 1(1) (1953), 105--107.
+\bibitem{xu}
+Y. Xu, S. Zhao, J. Song, R. Stewart and S. Ermon. \paper{2002.10689}{A theory of usable information under computational constraints}. \emph{International Conference on Learning Representations}, 2020.
+\bibitem{blackwell}
+D. Blackwell. \doi{10.1214/aoms/1177729032}{Equivalent comparisons of experiments}. \emph{Annals of Mathematical Statistics} 24(2) (1953), 265--272.
+\bibitem{deficiency}
+B. van Rooyen and R. C. Williamson. \paper{1402.4884}{Le Cam meets LeCun: Deficiency and generic feature learning}. arXiv:1402.4884, 2014.
+\bibitem{ib}
+N. Tishby, F. C. Pereira and W. Bialek. \paper{physics/0004057}{The information bottleneck method}. \emph{37th Annual Allerton Conference on Communication, Control, and Computing}, 1999, 368--377.
+\bibitem{dib}
+Y. Dubois, D. Kiela, D. J. Schwab and R. Vedantam. \paper{2009.12789}{Learning optimal representations with the decodable information bottleneck}. \emph{Advances in Neural Information Processing Systems} 33 (2020).
+\bibitem{hewitt}
+J. Hewitt, K. Ethayarajh, P. Liang and C. D. Manning. \href{https://aclanthology.org/2021.emnlp-main.122/}{Conditional probing: Measuring usable information beyond a baseline}. \emph{Proceedings of EMNLP}, 2021.
+\bibitem{pvi}
+K. Ethayarajh, Y. Choi and S. Swayamdipta. \href{https://proceedings.mlr.press/v162/ethayarajh22a.html}{Understanding dataset difficulty with \(\mathcal V\)-usable information}. \emph{Proceedings of Machine Learning Research} 162 (2022), 5988--6008.
+\bibitem{observer}
+C. Lu, S. Sengupta, H. Li and M. A. Anastasio. \doi{10.1109/TMI.2026.3680092}{Observer-usable information as a task-specific image quality metric}. \emph{IEEE Transactions on Medical Imaging} 45(7) (2026), 3558--3571.
+\bibitem{rock}
+R. T. Rockafellar and R. J.-B. Wets. \href{https://sites.math.washington.edu/~rtr/papers/rtr169-VarAnalysis-RockWets.pdf}{\emph{Variational Analysis}}. Springer, 1998, Example 4.13.
+\bibitem{mcshane}
+E. J. McShane. \doi{10.1090/S0002-9904-1934-05978-0}{Extension of range of functions}. \emph{Bulletin of the American Mathematical Society} 40 (1934), 837--842.
+\bibitem{calliess}
+J.-P. Calliess, S. Roberts, C. Rasmussen and J. Maciejowski. \href{https://mlg.eng.cam.ac.uk/pub/pdf/CalRobRasMac18.pdf}{Nonlinear set membership regression with adaptive hyper-parameter estimation for online learning and control}. \emph{European Control Conference}, 2018, Lemma II.4.
+\bibitem{kazukawa}
+D. Kazukawa and T. Shioya. \paper{2003.05105}{High-dimensional ellipsoids converge to Gaussian spaces}. \emph{Journal of the Mathematical Society of Japan} 76 (2024). See Definition 2.14 in the linked preprint.
+\bibitem{carlsson}
+G. Carlsson and F. Mémoli. \href{https://www.jmlr.org/papers/v11/carlsson10a.html}{Characterization, stability and convergence of hierarchical clustering methods}. \emph{Journal of Machine Learning Research} 11 (2010), 1425--1470.
+\bibitem{mit}
+MIT OpenCourseWare. \href{https://ocw.mit.edu/courses/6-046j-design-and-analysis-of-algorithms-spring-2012/a9e76885a78c729f2375e14830caebf2_MIT6_046JS12_lec07.pdf}{All-pairs shortest paths II}. Course 6.046J, \emph{Design and Analysis of Algorithms}, Spring 2012, Lecture 7.
+\bibitem{banerjee}
+A. Banerjee, X. Guo and H. Wang. \doi{10.1109/TIT.2005.850145}{On the optimality of conditional expectation as a Bregman predictor}. \emph{IEEE Transactions on Information Theory} 51(7) (2005), 2664--2669.
+\bibitem{gneiting}
+T. Gneiting and A. E. Raftery. \doi{10.1198/016214506000001437}{Strictly proper scoring rules, prediction, and estimation}. \emph{Journal of the American Statistical Association} 102 (2007), 359--378.
+\bibitem{harre}
+P. Harremoës and F. Topsøe. \doi{10.1109/18.959272}{Inequalities between entropy and index of coincidence derived from information diagrams}. \emph{IEEE Transactions on Information Theory} 47(7) (2001), 2944--2960.
+\bibitem{hellman}
+M. E. Hellman and J. Raviv. \href{https://www-ee.stanford.edu/~hellman/publications/07.pdf}{Probability of error, equivocation, and the Chernoff bound}. \emph{IEEE Transactions on Information Theory} 16(4) (1970), 368--372.
+\bibitem{lange}
+R. D. Lange, D. Kwok, J. K. Matelsky, X. Wang, D. Rolnick and K. Kording. \href{https://proceedings.mlr.press/v221/lange23a.html}{Deep networks as paths on the manifold of neural representations}. \emph{Proceedings of Machine Learning Research} 221 (2023), 102--133.
+\bibitem{finlay}
+C. Finlay, J.-H. Jacobsen, L. Nurbekyan and A. Oberman. \href{https://proceedings.mlr.press/v119/finlay20a.html}{How to train your neural ODE: The world of Jacobian and kinetic regularization}. \emph{Proceedings of Machine Learning Research} 119 (2020), 3154--3164.
+\bibitem{gh}
+S. Chowdhury and F. Mémoli. \doi{10.3934/era.2018.25.006}{Explicit geodesics in Gromov--Hausdorff space}. \emph{Electronic Research Announcements in Mathematical Sciences} 25 (2018), 48--59.
+\bibitem{goldfeld}
+Z. Goldfeld, E. van den Berg, K. Greenewald, I. Melnyk, N. Nguyen, B. Kingsbury and Y. Polyanskiy. \href{https://proceedings.mlr.press/v97/goldfeld19a.html}{Estimating information flow in deep neural networks}. \emph{Proceedings of Machine Learning Research} 97 (2019), 2299--2308.
+\bibitem{amnesic}
+Y. Elazar, S. Ravfogel, A. Jacovi and Y. Goldberg. \href{https://aclanthology.org/2021.tacl-1.10/}{Amnesic probing: Behavioral explanation with amnesic counterfactuals}. \emph{Transactions of the Association for Computational Linguistics} 9 (2021), 160--175.
+\bibitem{kim}
+H. Kim, T. A. Lamb, A. Bibi, P. Torr and Y. Gal. \href{https://aclanthology.org/2025.emnlp-main.1644/}{Detecting LLM hallucination through layer-wise information deficiency: Analysis of ambiguous prompts and unanswerable questions}. \emph{Proceedings of EMNLP}, 2025, 32310--32322.
+\bibitem{covert}
+I. C. Covert, W. Qiu, M. Lu, N. Y. Kim, N. J. White and S.-I. Lee. \href{https://proceedings.mlr.press/v202/covert23a.html}{Learning to maximize mutual information for dynamic feature selection}. \emph{Proceedings of Machine Learning Research} 202 (2023), 6424--6447.
+\bibitem{gadgil}
+S. Gadgil, I. Covert and S.-I. Lee. \href{https://proceedings.iclr.cc/paper_files/paper/2024/hash/9682490bedc064aba8aac1ab3f703507-Abstract-Conference.html}{Estimating conditional mutual information for dynamic feature selection}. \emph{International Conference on Learning Representations}, 2024.
+\bibitem{geiping}
+J. Geiping, S. McLeish, N. Jain, J. Kirchenbauer, S. Singh, B. R. Bartoldson, B. Kailkhura, A. Bhatele and T. Goldstein. \paper{2502.05171}{Scaling up test-time compute with latent reasoning: A recurrent depth approach}. arXiv:2502.05171, 2025.
+\bibitem{bertsekas}
+D. P. Bertsekas. \href{https://web.mit.edu/dimitrib/www/Bertsekas_1976_dynamic-programming.pdf}{\emph{Dynamic Programming and Stochastic Control}}. Academic Press, 1976.
+\bibitem{hay}
+N. Hay, S. Russell, D. Tolpin and S. E. Shimony. \href{https://aima.cs.berkeley.edu/~russell/papers/uai12-meta.pdf}{Selecting computations: Theory and applications}. \emph{Proceedings of the 28th Conference on Uncertainty in Artificial Intelligence}, 2012.
+\bibitem{proximal}
+N. Parikh and S. Boyd. \href{https://web.stanford.edu/~boyd/papers/prox_algs.html}{Proximal algorithms}. \emph{Foundations and Trends in Optimization} 1(3) (2014), 123--231.
+\bibitem{burris}
+S. Burris and H. P. Sankappanavar. \href{https://www.math.uwaterloo.ca/~snburris/htdocs/UALG/univ-algebra.pdf}{\emph{A Course in Universal Algebra}}. Springer, 1981, Chapter II, \S5.
+\bibitem{munkres}
+J. R. Munkres. \href{https://web.math.ucsb.edu/~bigelow/books/munkres1.pdf}{\emph{Topology}}. 2nd ed., Prentice Hall, 2000, \S22.
+\bibitem{nikodem}
+K. Nikodem and S. Wąsowicz. \doi{10.1007/BF01827935}{A sandwich theorem and Hyers--Ulam stability of affine functions}. \emph{Aequationes Mathematicae} 49 (1995), 160--164.
+\bibitem{weierstrass}
+A. Freire. \href{https://web.math.utk.edu/~afreire/teaching/m448s18/m448s18RiemannStieltjes.pdf}{Notes on Riemann--Stieltjes integration and approximation}. University of Tennessee, 2018. Appendix on Bernstein polynomials.
+\bibitem{uci}
+E. Alpaydin and C. Kaynak. \doi{10.24432/C50P49}{Optical recognition of handwritten digits}. UCI Machine Learning Repository, 1998. Data set.
+\bibitem{skdigits}
+Scikit-learn developers. \href{https://scikit-learn.org/stable/modules/generated/sklearn.datasets.load_digits.html}{\texttt{load\_digits} data set documentation}. The experiment uses the copy distributed with scikit-learn 1.8.0.
+\bibitem{adam}
+D. P. Kingma and J. Ba. \paper{1412.6980}{Adam: A method for stochastic optimization}. \emph{International Conference on Learning Representations}, 2015.
+\end{thebibliography}
+\end{document}

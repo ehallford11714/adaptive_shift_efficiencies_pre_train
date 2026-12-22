@@ -1,0 +1,37 @@
+{
+  "K": 8,
+  "S": 64,
+  "answers": [
+    2838,
+    9230
+  ],
+  "batch": 16,
+  "cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
+  "cue": [
+    198,
+    21350,
+    42
+  ],
+  "dot": 30,
+  "dtype": "float32",
+  "maxrss_kib": 1182928,
+  "name": "smol",
+  "numpy": "2.3.5",
+  "python": "3.12.16",
+  "scale": 2.8041365146636963,
+  "shape": {
+    "L": 30,
+    "V": 49152,
+    "d": 576,
+    "m": 1536,
+    "v": 192
+  },
+  "special": [
+    1,
+    2,
+    0
+  ],
+  "threads": 4,
+  "torch": "2.7.1+cpu",
+  "transformers": "4.51.3"
+}

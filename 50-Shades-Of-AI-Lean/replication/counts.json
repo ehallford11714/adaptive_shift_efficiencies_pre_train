@@ -1,0 +1,18 @@
+{
+  "readings": 256,
+  "task_reading_pairs": 65536,
+  "ordered_profile_comparisons": 65536,
+  "ternary_task_reading_pairs": 20736,
+  "threshold_matrices": 5376,
+  "binary_tasks": 16,
+  "four_level_tasks": 256,
+  "classes": {
+    "entropy": 5,
+    "partition": 15,
+    "binary_profile": 47,
+    "single_link": 47,
+    "ternary_profile": 88,
+    "four_level_profile": 88,
+    "metric": 88
+  }
+}

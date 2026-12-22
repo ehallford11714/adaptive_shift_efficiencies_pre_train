@@ -1,0 +1,81 @@
+seed,condition,group,epochs,union_clique,max_single_clique,lower,upper
+0,true,final,30,180,180,180,205
+0,true,late,10 30,189,180,189,209
+0,true,endpoints,0 30,344,338,344,348
+0,true,all,0 1 3 10 30,345,338,345,349
+0,permuted,final,30,367,367,367,368
+0,permuted,late,10 30,398,384,398,399
+0,permuted,endpoints,0 30,393,367,393,394
+0,permuted,all,0 1 3 10 30,410,384,410,411
+1,true,final,30,184,184,184,207
+1,true,late,10 30,197,187,197,220
+1,true,endpoints,0 30,329,322,329,339
+1,true,all,0 1 3 10 30,333,322,333,343
+1,permuted,final,30,373,373,373,376
+1,permuted,late,10 30,394,380,394,396
+1,permuted,endpoints,0 30,395,373,395,397
+1,permuted,all,0 1 3 10 30,402,380,402,404
+2,true,final,30,184,184,184,206
+2,true,late,10 30,193,184,193,214
+2,true,endpoints,0 30,366,361,366,372
+2,true,all,0 1 3 10 30,369,361,369,375
+2,permuted,final,30,383,383,383,386
+2,permuted,late,10 30,404,390,404,405
+2,permuted,endpoints,0 30,396,383,396,397
+2,permuted,all,0 1 3 10 30,409,390,409,410
+3,true,final,30,176,176,176,196
+3,true,late,10 30,186,176,186,204
+3,true,endpoints,0 30,371,364,371,375
+3,true,all,0 1 3 10 30,372,364,372,376
+3,permuted,final,30,384,384,384,388
+3,permuted,late,10 30,408,390,408,411
+3,permuted,endpoints,0 30,403,384,403,404
+3,permuted,all,0 1 3 10 30,416,390,416,417
+4,true,final,30,181,181,181,202
+4,true,late,10 30,191,181,191,212
+4,true,endpoints,0 30,366,361,366,370
+4,true,all,0 1 3 10 30,367,361,367,370
+4,permuted,final,30,379,379,379,381
+4,permuted,late,10 30,404,391,404,406
+4,permuted,endpoints,0 30,404,379,404,405
+4,permuted,all,0 1 3 10 30,411,391,411,413
+5,true,final,30,193,193,193,210
+5,true,late,10 30,205,193,205,220
+5,true,endpoints,0 30,358,351,358,364
+5,true,all,0 1 3 10 30,359,351,359,364
+5,permuted,final,30,369,369,369,375
+5,permuted,late,10 30,392,381,392,393
+5,permuted,endpoints,0 30,389,369,389,391
+5,permuted,all,0 1 3 10 30,400,381,400,400
+6,true,final,30,186,186,186,207
+6,true,late,10 30,204,186,204,225
+6,true,endpoints,0 30,372,365,372,376
+6,true,all,0 1 3 10 30,373,365,373,377
+6,permuted,final,30,367,367,367,370
+6,permuted,late,10 30,405,398,405,406
+6,permuted,endpoints,0 30,399,367,399,399
+6,permuted,all,0 1 3 10 30,414,398,414,414
+7,true,final,30,175,175,175,198
+7,true,late,10 30,190,176,190,214
+7,true,endpoints,0 30,345,343,345,352
+7,true,all,0 1 3 10 30,348,343,348,355
+7,permuted,final,30,376,376,376,382
+7,permuted,late,10 30,393,376,393,395
+7,permuted,endpoints,0 30,393,376,393,393
+7,permuted,all,0 1 3 10 30,403,376,403,403
+8,true,final,30,185,185,185,209
+8,true,late,10 30,197,185,197,220
+8,true,endpoints,0 30,359,356,359,365
+8,true,all,0 1 3 10 30,363,356,363,365
+8,permuted,final,30,388,388,388,390
+8,permuted,late,10 30,407,399,407,409
+8,permuted,endpoints,0 30,405,388,405,406
+8,permuted,all,0 1 3 10 30,414,399,414,415
+9,true,final,30,181,181,181,203
+9,true,late,10 30,192,181,192,214
+9,true,endpoints,0 30,356,351,356,366
+9,true,all,0 1 3 10 30,357,351,357,367
+9,permuted,final,30,371,371,371,376
+9,permuted,late,10 30,396,379,396,396
+9,permuted,endpoints,0 30,397,371,397,398
+9,permuted,all,0 1 3 10 30,402,379,402,402

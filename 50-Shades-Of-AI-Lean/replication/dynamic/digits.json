@@ -1,0 +1,62 @@
+{
+  "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+  ],
+  "checkpoints": [
+    0,
+    1,
+    3,
+    10,
+    30
+  ],
+  "population_size": 1797,
+  "eval_rows": 449,
+  "eval_pairs": 100576,
+  "opposite_pairs": 50394,
+  "source": "sklearn.datasets.load_digits",
+  "python": "3.12.16",
+  "numpy": "2.3.5",
+  "scipy": "1.17.0",
+  "sklearn": "1.8.0",
+  "differences": {
+    "true_parity_loss": {
+      "mean": -0.09966437987209426,
+      "sd": 0.02758901000469257,
+      "decreased": 10
+    },
+    "permuted_parity_loss": {
+      "mean": 0.019683755689736775,
+      "sd": 0.026698573927608472,
+      "decreased": 2
+    },
+    "true_minus_permuted_parity_loss": {
+      "mean": -0.11934813556183103,
+      "sd": 0.022952556140267637,
+      "decreased": 10
+    },
+    "true_uniform_error": {
+      "mean": 0.08348651836399561,
+      "sd": 0.021333421080355196,
+      "decreased": 0
+    },
+    "permuted_uniform_error": {
+      "mean": -0.015450625117019345,
+      "sd": 0.024348132978924943,
+      "decreased": 7
+    },
+    "true_minus_permuted_uniform_error": {
+      "mean": 0.09893714348101497,
+      "sd": 0.022220830032409433,
+      "decreased": 0
+    }
+  }
+}

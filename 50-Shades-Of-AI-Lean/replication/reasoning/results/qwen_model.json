@@ -1,0 +1,37 @@
+{
+  "K": 8,
+  "S": 64,
+  "answers": [
+    2308,
+    7414
+  ],
+  "batch": 16,
+  "cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
+  "cue": [
+    198,
+    16141,
+    25
+  ],
+  "dot": 13,
+  "dtype": "float32",
+  "maxrss_kib": 3315708,
+  "name": "qwen",
+  "numpy": "2.3.5",
+  "python": "3.12.16",
+  "scale": 0.5258563160896301,
+  "shape": {
+    "L": 24,
+    "V": 151936,
+    "d": 896,
+    "m": 4864,
+    "v": 128
+  },
+  "special": [
+    151644,
+    151645,
+    151643
+  ],
+  "threads": 4,
+  "torch": "2.7.1+cpu",
+  "transformers": "4.51.3"
+}

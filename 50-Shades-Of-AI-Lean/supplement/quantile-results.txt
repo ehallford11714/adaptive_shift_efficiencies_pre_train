@@ -1,0 +1,5 @@
+0.6098072099 < lambda < 0.6098072100 and sqrt(lambda) < 0.78091
+Both intervals give a uniform positive gap for C_3 < 0.695
+C_(4k)^2 >= 7/12 - (25/108)/k
+C_(20k)^2 >= 1723704854979782713/2906974343181480000 - (24868957/324440000)/k
+The lower bound in the limit is strictly greater than 0.77003

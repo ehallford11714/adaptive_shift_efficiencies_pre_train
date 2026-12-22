@@ -1,0 +1,402 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Shade Theory · Information in flow</title>
+<style>
+:root{--bg:#f2f5f4;--white:white;--ink:#152f41;--dark:#102d3d;--muted:#526873;--rule:#d6e1e2;--accent:#006d67;--tint:#e4f4f0;--rust:#af4520;--mono:ui-monospace,'SFMono-Regular',Consolas,'Liberation Mono',monospace;--serif:Georgia,'Times New Roman',serif;--blue:#265586}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,'Segoe UI',sans-serif;font-variant-numeric:tabular-nums}button,input{font:inherit;color:inherit}button,a{touch-action:manipulation}button{cursor:pointer;min-height:34px;padding:6px 12px;border:1px solid var(--rule);border-radius:7px;background:white;font-size:13px;font-weight:600;transition:background .15s}button:hover{border-color:#719c9c;background:#f4fafa}button:focus-visible,a:focus-visible,summary:focus-visible,canvas:focus-visible{outline:3px solid #cb6a21;outline-offset:2px}button[aria-pressed=true],button.active{background:var(--tint);border-color:var(--accent);color:#005b56}button svg{vertical-align:-3px;margin-right:5px}.solid{background:var(--accent);border-color:var(--accent);color:white}.solid:hover{background:#00554f}a{color:var(--accent)}
+.shell{width:min(1220px,94%);margin-inline:auto}nav{background:var(--dark);color:white}.mast{height:54px;display:flex;gap:18px;align-items:center}.brand{font-weight:690;letter-spacing:1.9px;font-size:13px;display:flex;align-items:center;gap:10px}.brand svg{width:38px;height:27px}.kicker{font-size:11px;letter-spacing:1.6px;text-transform:uppercase;font-weight:700}.mast .kicker{color:#b0d1d5;border-left:1px solid #49636f;padding-left:18px}.mast a{color:#d7ebe9;font-size:13px;text-decoration:none;margin-left:auto}.mast a:hover{text-decoration:underline}
+header{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:22px 0 19px}h1,h2,h3,p{margin:0}h1{font:600 clamp(31px,3.35vw,45px)/1.08 var(--serif);letter-spacing:-1.1px;margin-bottom:7px}header p{color:var(--muted);font-size:14px;max-width:750px}.utilities{display:flex;gap:7px;flex-shrink:0}.utilities button{display:flex;align-items:center;justify-content:center}
+.panel{background:var(--white);border:1px solid var(--rule);border-radius:14px;box-shadow:0 2px 4px #163a4304}.stage{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:16px}.channel,.settings{padding:19px 21px}h2{font-size:17px;font-weight:660;letter-spacing:-.35px}.line{display:flex;align-items:center;gap:10px;justify-content:space-between}.line.wrap{flex-wrap:wrap}.line small{font-size:12px;color:var(--muted)}.label{font-size:12px;color:var(--muted)}.scale{display:flex;align-items:center;gap:6px;font-size:11px;font-weight:550;white-space:nowrap}.scale b{height:10px;width:100px;background:linear-gradient(to right,#174c87,#6ba9d3,#f6f4ec,#e88b73,#ac271f);border-radius:3px}.sub{margin:6px 0;color:var(--muted);font-size:12px}canvas{display:block;width:100%}#field{height:269px;cursor:crosshair}#probe{color:var(--muted);font-size:12px;border-bottom:1px solid var(--rule);margin:3px 0 10px;padding:3px 0 8px;min-height:28px}#probe.live{color:var(--accent);font:600 12px/1.45 var(--mono)}#projection{height:90px}.projTitle{font-size:12px;font-weight:650;margin:4px 0 0;display:flex;align-items:center;justify-content:space-between}.projTitle span{font-weight:400;color:var(--muted);font-size:11px}.clock{display:flex;gap:12px;align-items:center;margin:9px 0 0;padding-top:13px;border-top:1px solid var(--rule)}#play{min-width:85px}#rewind{padding:6px 10px}#rewind svg{margin:0}.timebar{flex:1 1 80px;min-width:50px}#readTime{font:600 14px var(--mono);white-space:nowrap;min-width:77px;text-align:right}
+input[type=range]{display:block;appearance:none;width:100%;height:23px;padding:0;margin:0;cursor:pointer;background:transparent;accent-color:var(--accent)}input[type=range]::-webkit-slider-runnable-track{height:5px;background:linear-gradient(to right,var(--accent) var(--pct),#dce6e7 var(--pct));border-radius:3px}input[type=range]::-webkit-slider-thumb{appearance:none;width:15px;height:15px;border-radius:50%;background:var(--accent);margin-top:-5px;box-shadow:0 0 0 2px #fff,0 1px 5px #002c312e}input[type=range]::-moz-range-track{height:5px;border-radius:5px;background:#dce6e7}input[type=range]::-moz-range-progress{height:5px;background:var(--accent)}input[type=range]::-moz-range-thumb{width:13px;height:13px;border-radius:50%;border:1px solid white;background:var(--accent)}input[type=range]:focus-visible{outline:2px solid #b55d14;outline-offset:3px;border-radius:5px}
+.settings{display:flex;flex-direction:column;justify-content:space-between;gap:9px}.presets{display:grid;grid-template-columns:repeat(2,1fr);gap:5px}.presets button{font-size:12px;line-height:1.3;padding:5px 4px}.settings .kicker{color:var(--muted);font-size:10px;letter-spacing:1.1px}.variables{border-block:1px solid var(--rule);padding:12px 0 7px;display:grid;gap:7px}.controls label,.mode label,.var label{font-size:13px;font-weight:560}.var label i{font:italic 15px var(--serif);color:var(--muted);margin-left:3px}.var output{font:600 13px var(--mono);color:var(--accent)}.mode{display:flex;flex-direction:column;gap:7px}.mode .choices{display:flex;gap:5px}.choices button{flex:1;padding:6px 4px;font-size:12px}.flag{display:flex;align-items:flex-start;gap:12px;font-size:14px;padding:14px 19px;background:#e1f1ee;color:#19554e;border:1px solid #c9e5df;margin:14px 0;border-radius:10px}.flag svg{flex:none;margin-top:2px}.flag strong{color:#004f4b}.flag p{flex-grow:1}.flag .link{cursor:pointer;font-size:12px;font-weight:650;color:#005b56;background:none;border:none;padding:0 2px;min-height:20px;text-decoration:underline;text-underline-offset:3px}
+.sectionHead{margin:23px 0 11px;display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap}.sectionHead h2{font:600 24px var(--serif)}.sectionHead .label{font-size:12px}.metrics{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));overflow:hidden}.metric{padding:16px 17px 17px}.metric+.metric{border-left:1px solid var(--rule)}.metric h3{font-size:13px;font-weight:650;letter-spacing:-.18px}.index{color:var(--accent);display:block;font:600 11px var(--mono);margin-bottom:5px}.value{font:550 clamp(21px,2.3vw,31px)/1.15 var(--serif);letter-spacing:-.5px;margin:7px 0 3px;color:var(--accent)}.unit{font-size:11px;color:var(--muted);display:block;margin-bottom:8px}.metric p{color:var(--muted);font-size:12px;line-height:1.5}.metric .smallVal{margin-top:9px;font-size:11px;font-weight:550;color:#1a4759}.graphGrid{display:grid;grid-template-columns:1fr 1fr;gap:16px}.graph{padding:19px 20px 13px}.graph h3{font-size:15px}.graph canvas{height:195px;cursor:crosshair;touch-action:pan-y}.legend{display:flex;align-items:center;gap:15px;flex-wrap:wrap;font-size:11px;color:var(--muted);margin:7px 0}.legend span:before{content:"";display:inline-block;width:15px;border-bottom:2.5px solid var(--lc);margin-right:5px;vertical-align:3px}.legend span.dash:before{border-bottom-style:dashed}.graph .line{font-size:12px}.compare{padding:9px 0 1px;border-top:1px solid var(--rule);flex-wrap:wrap;color:var(--muted)}#jump{color:var(--accent);font-size:12px;min-height:30px;padding:4px 8px}#compareMode{font-weight:600;color:var(--ink)}
+details{margin:18px 0}summary{cursor:pointer;font-weight:650;padding:14px 20px}details[open] summary{border-bottom:1px solid var(--rule)}.method{padding:18px 20px 21px;display:grid;grid-template-columns:1fr 1fr;gap:20px;font-size:13px;color:var(--muted)}.method div{min-width:0}.method h3{font-size:14px;color:var(--ink);margin-bottom:6px}.eq{font:italic 16px/1.5 var(--serif);margin:7px 0;color:#004c46}.method a{color:var(--accent)}footer{font-size:12px;color:var(--muted);display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:0 0 30px}
+@media(max-width:1000px){.shell{width:96%}.stage{grid-template-columns:minmax(0,1fr) 275px;gap:11px}.channel,.settings{padding:15px}.scale b{width:75px}.metric{padding:14px 12px}.metric h3{font-size:12px}#field{height:266px}.settings{gap:8px}.graph{padding:16px 13px}.graphGrid{gap:10px}}
+@media(max-width:790px){header{flex-direction:column;align-items:flex-start;gap:13px;padding:18px 0 14px}.shell{width:93%}.stage{grid-template-columns:1fr}.variables{grid-template-columns:1fr 1fr;gap:7px 21px}.presets{grid-template-columns:repeat(3,1fr)}.metrics{grid-template-columns:1fr 1fr}.metric+.metric{border:none}.metric:nth-child(even){border-left:1px solid var(--rule)}.metric:nth-child(n+3){border-top:1px solid var(--rule)}.metric:last-child{grid-column:1/-1}.graphGrid,.method{grid-template-columns:1fr}.mast .kicker{display:none}.mast{height:48px}.sectionHead{margin-top:17px}#field{height:220px}#projection{height:80px}.scale b{width:68px}.value{font-size:26px}.metric h3{font-size:13px}.settings{gap:12px}.flag{padding:12px}.flag svg{display:none}.utilities button{min-height:37px}}
+@media(max-width:485px){.channel,.settings{padding:13px}.scale b{width:53px}.clock{gap:7px}#play{min-width:66px;padding-inline:6px}#readTime{font-size:12px;min-width:62px}.variables{grid-template-columns:1fr}.projTitle span{display:none}.presets{grid-template-columns:1fr 1fr}.metric{padding:12px}.legend{gap:8px}.line small{font-size:11px}.stage h2{font-size:15px}.scale{font-size:10px}.mast a{font-size:12px}.brand{font-size:12px}.sub{font-size:11px}.sectionHead .label{font-size:11px}}
+</style>
+</head>
+<body>
+<nav><div class="shell mast"><div class="brand"><svg viewBox="0 0 40 26" fill="none" stroke="#83dfcc" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M2 7 Q11 -1 20 7T38 7"/><path d="M2 13 Q11 5 20 13T38 13"/><path d="M2 19 Q11 11 20 19T38 19"/></svg>SHADE THEORY</div><div class="kicker">Channel experiment</div><a href="#notes" id="methodLink">Model &amp; assumptions ↓</a></div></nav>
+<main class="shell">
+<header><div><h1>Information in flow</h1><p>Watch a current carry evidence past a fixed sensor. Explore how much remains in the channel and how much the sensor can actually read.</p></div>
+<div class="utilities"><button id="reset"><svg width="15" height="15" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 8a7 7 0 1 1 .5 5M4 2v6h6"/></svg>Reset</button><button id="export"><svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M10 1v12m-5-5 5 5 5-5M2 13v5h16v-5"/></svg>Export CSV</button></div></header>
+<div class="stage">
+<section class="panel channel">
+<div class="line wrap"><h2>Evidence field</h2><div class="scale"><span>−1</span><b></b><span>+1</span></div></div>
+<p class="sub">Blue favors −1, red favors +1. White is neutral. The boxed strip is the sensor.</p>
+<canvas id="field" tabindex="0" role="img" aria-describedby="probe" aria-label="Horizontal channel with a signed evidence field, fixed sensor strip and instantaneous flow arrows"></canvas>
+<p id="probe" aria-live="off">Tap the field to sample it. Tap the marker again to clear.</p>
+<div class="projTitle">What survives averaging over height? <span>Mean signal along x</span></div>
+<canvas id="projection" role="img" aria-label="Signed mean signal at each x position, with the aperture highlighted"></canvas>
+<div class="clock"><button id="rewind" title="Return to the start" aria-label="Return to the start"><svg width="14" height="14" viewBox="0 0 14 14" fill="currentColor" aria-hidden="true"><path d="M1 1h2v12H1zm12 0L4 7l9 6z"/></svg></button><button class="solid" id="play"><svg width="13" height="14" viewBox="0 0 13 14" fill="currentColor" aria-hidden="true"><path d="M1 1v12L12 7z"/></svg>Play</button><div class="timebar"><input type="range" min="0" max="256" value="128" step="1" id="time" aria-label="Time in model units"></div><output for="time" id="readTime">t = 1.000</output></div>
+</section>
+<aside class="panel settings">
+<div class="line"><h2>Experiment</h2><span class="kicker" id="status">Preset</span></div>
+<div class="presets" id="presets" aria-label="Flow presets">
+<button data-key="plug">Drift + diffusion</button><button data-key="translation">Pure drift</button>
+<button data-key="echo">Lossless shear</button><button data-key="shear">Shear + diffusion</button>
+<button data-key="both">Drift + shear + κ</button><button data-key="still">Diffusion only</button></div>
+<div class="variables">
+<div class="var"><div class="line"><label for="wind">Wind amplitude <i>U</i></label><output id="windOut" for="wind"></output></div><input id="wind" type="range" min="-2" max="2" step="0.01" value="1"></div>
+<div class="var"><div class="line"><label for="shear">Shear amplitude <i>S</i></label><output id="shearOut" for="shear"></output></div><input id="shear" type="range" min="-2.5" max="2.5" step="0.001" value="0"></div>
+<div class="var"><div class="line"><label for="diff">Diffusivity <i>κ</i></label><output id="diffOut" for="diff"></output></div><input id="diff" type="range" min="0" max="0.05" step="0.0005" value="0.005"></div>
+<div class="var"><div class="line"><label for="width">Sensor width <i>w</i></label><output id="widthOut" for="width"></output></div><input id="width" type="range" min="0.015" max="0.5" step="0.005" value="0.125"></div>
+<div class="var"><div class="line"><label for="price">Price per action unit <i>λ</i></label><output id="priceOut" for="price"></output></div><input id="price" type="range" min="0" max="2" step="0.01" value="0.1"></div>
+</div>
+<div class="mode"><div class="line"><span class="kicker">Sensor resolution</span></div>
+<div class="choices" role="group" aria-label="Sensor resolution"><button id="coarse" aria-pressed="true">x only</button><button id="fine" aria-pressed="false">x and y</button></div></div>
+</aside>
+</div>
+<div class="flag"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="8.2"/><path d="M10 9v5M10 5.7v.3"/></svg><p id="insight"></p></div>
+<div class="sectionHead"><h2>Five readings of the same state</h2><span class="label">Each quantity uses its own scale.</span></div>
+<section class="panel metrics" aria-label="Current measurements">
+<div class="metric"><span class="index">01</span><h3>Information content</h3><div class="value" id="info"></div><span class="unit">nats of mutual information</span><p>How much the full location tells us about a binary label.</p><p class="smallVal" id="infoNote"></p></div>
+<div class="metric"><span class="index">02</span><h3>Structure</h3><div class="value" id="rough"></div><span class="unit">mean squared gradient</span><p>How sharply evidence changes between neighboring positions.</p><p class="smallVal" id="roughNote"></p></div>
+<div class="metric"><span class="index">03</span><h3>Accessibility</h3><div class="value" id="readable"></div><span class="unit">local squared-loss reduction</span><p>How well the selected sensor predicts, reporting zero outside the strip.</p><p class="smallVal" id="readNote"></p></div>
+<div class="metric"><span class="index">04</span><h3>Transformation cost</h3><div class="value" id="cost"></div><span class="unit">integrated squared speed</span><p>How much motion has accumulated, even if the signal returns.</p><p class="smallVal" id="costNote"></p></div>
+<div class="metric"><span class="index">05</span><h3>Reasoning efficiency</h3><div class="value" id="eff"></div><span class="unit">gain per unit of motion</span><p>A model of return on effort. Negative values indicate reduced access.</p><p class="smallVal" id="effNote"></p></div>
+</section>
+<div class="sectionHead"><h2>Follow one complete cycle</h2><span class="label">Click or drag on either plot to change time.</span></div>
+<section class="graphGrid">
+<div class="panel graph"><h3>Global signal and its projection</h3>
+<div class="legend"><span style="--lc:#173b51">Full quadratic score</span><span class="dash" style="--lc:#b44825">After averaging over y</span></div>
+<canvas id="scores" role="slider" tabindex="0" aria-label="Full and projected scores over time" aria-valuemin="0" aria-valuemax="2"></canvas>
+<div class="line compare"><span id="fullNote"></span><span id="hiddenNote"></span></div>
+</div>
+<div class="panel graph"><h3>Local access and net benefit</h3>
+<div class="legend"><span style="--lc:#006d67">Sensor score</span><span class="dash" style="--lc:#b44825">Gain less priced action</span></div>
+<canvas id="benefit" role="slider" tabindex="0" aria-label="Aperture score and net benefit over time" aria-valuemin="0" aria-valuemax="2"></canvas>
+<div class="line compare"><span id="netNote"></span><button id="jump">Best sampled time</button></div>
+</div>
+</section>
+<details class="panel" id="notes"><summary>Model, units and assumptions</summary><div class="method">
+<div><h3>What flows?</h3><p>Two equally probable labels, −1 and +1, move under the same current. The total density is uniform. The color is the local conditional mean m of the label, so the probability of +1 is (1 + m)/2. The channel is a unit square, displayed wider for legibility. The left and right edges connect. The upper and lower walls have zero normal flux.</p>
+<p class="eq">∂ₜ m + v(y,t) ∂ₓ m = κ (∂ₓₓ m + ∂ᵧᵧ m)</p>
+<p>The initial field is 0.95 cos(2πx). A prescribed horizontal velocity v = (π/8) sin(πt) [U + S cos(πy)] gives a reversible drift over two time units when κ = 0. Arrows show local velocity on a common scale, with a minimum size for visibility. Dots indicate negligible motion. At t = 1 the current pauses at maximal excursion. A field sample shows x, the nearest vertical cell center y, its conditional mean m, the probability of +1 and the local velocity v. Use arrow keys on the field to move a sample and Escape to clear it. This passive-scalar model does not establish fluid dynamics as a law of cognition.</p></div>
+<div><h3>What does a sensor see?</h3><p>Inside the strip centered at x = ¼, a sensor either averages over height or resolves both coordinates. The sensor score is the integral of the squared readable signal over the strip. It equals the reduction in expected squared error relative to predicting zero everywhere. The projection always shows the height average, including positions outside the sensor. Global quadratic scores use the entire channel.</p>
+<p class="eq">Q = ∫ m², &nbsp;Qₓ = ∫ (∫ m dy)² dx</p>
+<p>Q − Qₓ measures the signal hidden by averaging. The mutual information in nats instead averages [(1 + m) ln(1 + m) + (1 − m) ln(1 − m)]/2 over the full channel. Its units differ from the quadratic scores.</p></div>
+<div><h3>When does added motion pay?</h3><p>Let A(t) denote the selected sensor score. The action C is the integral of squared velocity over space and elapsed time. This illustrative cost excludes sensing, diffusion and hardware operations. Its price λ converts motion into units of squared loss.</p>
+<p class="eq">Net = A(t) − A(0) − λ C(t)</p>
+<p>Efficiency is [A(t) − A(0)]/C(t), undefined at zero action. The best sampled time maximizes net benefit across all 257 sampled times, with the earliest tie retained to within 10⁻¹⁴. Looking ahead across a computed trajectory makes this a comparison benchmark. It is not a deployable stopping rule.</p></div>
+<div><h3>How is the field computed?</h3><p>The first horizontal Fourier mode is exact for this initial condition. The solver uses 64 vertical cells, a reflecting discrete Laplacian diagonalized by an orthonormal type-II cosine transform and 128 updates per time unit. Each update applies a heat half-step, an exact phase shift and another heat half-step. Only the vertical diffusion and splitting introduce discretization errors beyond floating-point rounding.</p>
+<p style="margin-top:8px">Lossless shear uses S = 2j₀,₁/π, where j₀,₁ is the first positive zero of J₀. At t = 1 the height average cancels in the continuum. With diffusion, fine structure is smoothed before the current reverses. All computations run locally. Exported data include the actual parameters, both sensor choices and their scores.</p></div>
+</div></details>
+<footer><span>Shade Theory · Research concept by Ephraim Hallford</span><span>Finite-channel model · Dimensionless distances and times</span></footer>
+</main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id), pi=Math.PI, K=2*pi, N=64, M=128, end=2*M, A0=.95, echoS=1.5309594991240245;
+const models={plug:[1,0,.005],translation:[1,0,0],echo:[0,echoS,0],shear:[0,echoS,.005],both:[1,echoS,.005],still:[0,0,.005]};
+const inputs=['wind','shear','diff','width','price'];
+let p={wind:1,shear:0,diff:.005,width:.125,price:.1},precise=false,index=M,running=false,anchor=0,best=0,preset='plug',rows=[],redrawPending=false,dirty=0,raf;
+const clamp=(v,lo,hi)=>Math.min(hi,Math.max(lo,v)),num=(x,n=4)=>(Math.abs(x)<.5*Math.pow(10,-n)?0:x).toFixed(n).replace('-','−');
+const vec=()=>new Float64Array(N), ys=Float64Array.from({length:N},(_,j)=>(j+.5)/N);
+const basis=Array.from({length:N},(_,k)=>Float64Array.from(ys,y=>Math.cos(k*pi*y)*Math.sqrt((k?2:1)/N)));
+const shift=t=>(1-Math.cos(pi*t))/8;
+function solve(){
+  // Orthonormal cosine modes diagonalize the cell-centered Neumann Laplacian.
+  const eigen=Float64Array.from({length:N},(_,k)=>Math.exp(-p.diff*(K*K+4*N*N*Math.sin(pi*k/(2*N))**2)/(2*M)));
+  const heat=Array.from({length:N},(_,i)=>Float64Array.from({length:N},(_,j)=>{
+    let z=0; for(let k=0;k<N;k++)z+=basis[k][i]*eigen[k]*basis[k][j];return z;
+  }));
+  function diffuse(x,y,u,v){
+    for(let i=0;i<N;i++){
+      let a=0,b=0,r=heat[i];
+      for(let j=0;j<N;j++){a+=r[j]*x[j];b+=r[j]*y[j];}
+      u[i]=a;v[i]=b;
+    }
+  }
+  let re=vec().fill(A0),im=vec(),tmpR=vec(),tmpI=vec();
+  const profile=Float64Array.from(ys,y=>p.wind+p.shear*Math.cos(pi*y));
+  rows=[];
+  for(let step=0;step<=end;step++){
+    const t=step/M;
+    if(step){
+      let ds=K*(shift(t)-shift((step-1)/M));
+      if(p.diff)diffuse(re,im,tmpR,tmpI);
+      else{tmpR.set(re);tmpI.set(im);}
+      for(let i=0;i<N;i++){
+        let q=ds*profile[i],c=Math.cos(q),s=Math.sin(q),a=tmpR[i],b=tmpI[i];
+        tmpR[i]=a*c+b*s;tmpI[i]=b*c-a*s;
+      }
+      if(p.diff)diffuse(tmpR,tmpI,re,im);
+      else{re.set(tmpR);im.set(tmpI);}
+    }
+    let r=0,z=0,Q=0,sq=0,info=0,rough=0;
+    for(let i=0;i<N;i++){
+      let a=re[i],b=im[i],power=a*a+b*b,root=Math.sqrt(Math.max(0,1-power));
+      Q+=power/(2*N);sq+=(a*a-b*b)/N;
+      info+=(1-root+Math.log((1+root)/2))/N;
+      r+=a/N;z+=b/N;
+      if(i)rough+=N*((a-re[i-1])**2+(b-im[i-1])**2)/2;
+    }
+    const coarse=(r*r+z*z)/2;
+    const action=pi*pi/64*(t/2-Math.sin(2*pi*t)/(4*pi))*(p.wind*p.wind+p.shear*p.shear/2);
+    rows.push({t,re:re.slice(),im:im.slice(),r,z,Q,sq,coarse,hidden:Math.max(0,Q-coarse),info,rough:rough+Q*K*K,action});
+  }
+}
+function observe(){
+  const w=p.width,H=Math.sin(K*w)/(K*w),init=w*A0*A0*(1-H)/2;
+  best=0;
+  for(let i=0;i<=end;i++){
+    const d=rows[i];
+    d.access=w/2*(2*d.coarse-H*(d.r*d.r-d.z*d.z));
+    d.wideband=w/2*(2*d.Q-H*d.sq);
+    if(!i)d.access=d.wideband=init;
+    d.score=precise?d.wideband:d.access;
+    d.gain=d.score-init;
+    d.net=d.gain-p.price*d.action;
+    d.eff=d.action>0?d.gain/d.action:null;
+    if(d.net>rows[best].net+1e-14)best=i;
+  }
+}
+let sample=null;
+const ink='#173b51',green='#006d67',muted='#526873',line='#d6e1e2',rust='#b44825';
+function area(id){
+  const el=$(id),w=el.clientWidth,h=el.clientHeight,r=Math.min(2,window.devicePixelRatio||1);
+  let W=Math.round(w*r),H=Math.round(h*r);
+  if(el.width!==W||el.height!==H){el.width=W;el.height=H}
+  let c=el.getContext('2d');c.setTransform(W/w,0,0,H/h,0,0);c.clearRect(0,0,w,h);
+  c.font='11px system-ui,sans-serif';c.lineCap='round';c.lineJoin='round';
+  return {el,c,w,h};
+}
+function text(c,s,x,y,align='left',color=muted,font='11px system-ui,sans-serif'){
+  c.fillStyle=color;c.font=font;c.textAlign=align;c.textBaseline='middle';c.fillText(s,x,y);
+}
+function stroke(c,x1,y1,x2,y2,color=line,size=1){
+  c.beginPath();c.moveTo(x1,y1);c.lineTo(x2,y2);c.lineWidth=size;c.strokeStyle=color;c.stroke();
+}
+const colors=[[23,76,135],[107,169,211],[246,244,236],[232,139,115],[172,39,31]];
+const lut=Array.from({length:1025},(_,q)=>{let x=q/256,n=Math.min(3,Math.floor(x)),t=x-n;return colors[n].map((v,j)=>Math.round((1-t)*v+t*colors[n+1][j]));});
+const off=document.createElement('canvas');off.width=768;off.height=N;
+const offC=off.getContext('2d'),pixels=offC.createImageData(off.width,N);
+const cosX=Float64Array.from({length:off.width},(_,i)=>Math.cos(K*(i+.5)/off.width)),sinX=Float64Array.from({length:off.width},(_,i)=>Math.sin(K*(i+.5)/off.width));
+function layout(w){const left=30,right=w<430?44:71;return{left,right,span:w-left-right};}
+function field(d){
+  let {c,w,h} = area('field'),{left,right,span}=layout(w);
+  const top=28,bottom=h-24,height=bottom-top;
+  for(let j=0,k=0;j<N;j++){
+    let a=d.re[N-j-1],b=d.im[N-j-1];
+    for(let i=0;i<off.width;i++){
+      const color=lut[Math.round(512+512*(a*cosX[i]-b*sinX[i]))];
+      pixels.data[k++]=color[0];pixels.data[k++]=color[1];pixels.data[k++]=color[2];pixels.data[k++]=255;
+    }
+  }
+  offC.putImageData(pixels,0,0);c.save();c.beginPath();c.rect(left,top,span,height);c.clip();
+  c.imageSmoothingEnabled=true;c.drawImage(off,left,top,span,height);
+  const center=left+.25*span,x0=center-p.width*span/2,x1=center+p.width*span/2;
+  c.fillStyle='rgba(12,39,52,.08)';c.fillRect(left,top,x0-left,height);c.fillRect(x1,top,left+span-x1,height);
+  c.strokeStyle='rgba(255,255,255,.98)';c.lineWidth=4;c.strokeRect(x0,top+2,x1-x0,height-4);
+  c.strokeStyle='#122c40';c.lineWidth=1.6;c.setLineDash([5,4]);c.strokeRect(x0,top+2,x1-x0,height-4);c.restore();
+  stroke(c,left,top,left+span,top,ink,1.2);stroke(c,left,bottom,left+span,bottom,ink,1.2);
+  text(c,'y ↑',left-5,11,'right',ink);
+  text(c,'Sensor',center,11,'center',ink,'600 11px system-ui,sans-serif');
+  stroke(c,center,19,center,top-1,ink,1.2);
+  if(w>440)text(c,'Reflecting walls',left+span,11,'right');
+  text(c,'Wind',w-right/2+3,11,'center');
+  for(let i=0;i<=2;i++)text(c,['1','0.5','0'][i],left-6,top+height*i/2,'right');
+  for(let j=0;j<=4;j++)text(c,['0','¼','½','¾','1'][j],left+j*span/4,bottom+14,'center');
+  const cx=w-right/2+3;
+  stroke(c,cx,top,cx,bottom,line);
+  for(let j=0;j<9;j++){
+    const yy=top+height*(j+.5)/9;
+    const rel=(p.wind+p.shear*Math.cos(pi*(1-(j+.5)/9)))*Math.sin(pi*d.t)/4.5;
+    const len=(right-10)*rel;
+    if(Math.abs(len)<.55){c.fillStyle=muted;c.beginPath();c.arc(cx,yy,1.7,0,K);c.fill();continue;}
+    const sg=Math.sign(len),L=Math.max(6,Math.abs(len)),tip=cx+sg*L/2;
+    stroke(c,cx-sg*L/2,yy,tip,yy,green,1.6);stroke(c,tip-sg*3,yy-2.6,tip,yy,green,1.6);stroke(c,tip-sg*3,yy+2.6,tip,yy,green,1.6);
+  }
+  text(c,'x →',cx,bottom+14,'center',ink);
+  $('probe').classList.toggle('live',!!sample);
+  if(sample){
+    const {x,j}=sample,y=ys[j],px=left+span*x,py=top+(1-y)*height;
+    const m=d.re[j]*Math.cos(K*x)-d.im[j]*Math.sin(K*x);
+    const v=pi/8*Math.sin(pi*d.t)*(p.wind+p.shear*Math.cos(pi*y));
+    c.beginPath();c.arc(px,py,5,0,K);c.lineWidth=4;c.strokeStyle='#fff';c.stroke();
+    c.lineWidth=2;c.strokeStyle=ink;c.stroke();
+    const report='x '+num(x,3)+' · y '+num(y,3)+' · m '+num(m,3)+' · P(+1) '+num((1+m)/2,3)+' · v '+num(v,3);
+    $('probe').textContent=report;
+  }else $('probe').textContent='Tap the field to sample it. Tap the marker again to clear.';
+
+}
+function projection(d){
+  const {c,w,h}=area('projection'),{left,span}=layout(w),mid=h/2,scale=mid-9;
+  c.fillStyle='#e3f2ef';c.fillRect(left+span*(.25-p.width/2),mid-scale,span*p.width,2*scale);
+  for(let n=-1;n<=1;n++){
+    let y=mid-scale*n;
+    stroke(c,left,y,left+span,y,n===0?'#9eb4bc':'#e3eaea');text(c,n===1?'+1':n===-1?'−1':'0',left-6,y,'right');
+  }
+  const grad=c.createLinearGradient(0,mid-scale,0,mid+scale);
+  grad.addColorStop(0,'#b42b23');grad.addColorStop(.48,'#ba5137');grad.addColorStop(.52,'#2b648e');grad.addColorStop(1,'#174c87');
+  c.lineWidth=2.5;c.strokeStyle=grad;c.beginPath();
+  for(let j=0;j<=400;j++){let x=j/400,a=d.r*Math.cos(K*x)-d.z*Math.sin(K*x);
+    c.lineTo(left+x*span,mid-scale*a)}
+  c.stroke();
+  text(c,'x →',left+span+12,mid,'left',ink);
+}
+function plot(id,specs,d){
+  const {el,c,w,h}=area(id),L=50,R=w-12,T=10,B=h-29;
+  const all=specs.flatMap(s=>rows.map(a=>a[s[0]]));
+  let lo=Math.min(0,...all),hi=Math.max(.00001,...all),rng=hi-lo;
+  hi+=rng*.09;if(lo<0)lo-=rng*.09;
+  if(id==='scores'){lo=0;hi=.5;}
+  const X=i=>L+(R-L)*i/end,Y=v=>B-(B-T)*(v-lo)/(hi-lo);
+  const ticks=id==='scores'?[0,.125,.25,.375,.5]:[lo,lo+(hi-lo)/3,lo+2*(hi-lo)/3,hi];
+  for(let a of ticks){
+    let y=Y(a);
+    stroke(c,L,y,R,y,line);
+    text(c,num(a,hi-lo<.01?4:3),L-5,y,'right');
+  }
+  if(lo<0)stroke(c,L,Y(0),R,Y(0),'#91a8ab',1.2);
+  for(let n=0;n<=4;n++){
+    let x=X(n*64);text(c,String(n/2),x,B+16,'center');
+    stroke(c,x,B,x,B+4,'#8ca4af');
+  }
+  text(c,'Time',L-17,B+16,'right',ink);
+  for(let [key,color,dash] of specs){
+    c.beginPath();c.setLineDash(dash?[5,4]:[]);c.lineWidth=2.3;c.strokeStyle=color;
+    rows.forEach((row,i)=>c.lineTo(X(i),Y(row[key])));c.stroke();
+  }
+  c.setLineDash([]);stroke(c,X(index),T,X(index),B,'#69888f');
+  for(let [key,color] of specs){
+    c.beginPath();c.arc(X(index),Y(d[key]),4,0,K);c.fillStyle='#fff';c.fill();c.lineWidth=2;c.strokeStyle=color;c.stroke();
+  }
+  el.setAttribute('aria-valuenow',d.t);el.setAttribute('aria-valuetext','Time '+num(d.t,3)+' with scores '+specs.map(([key])=>num(d[key])).join(' and '));
+}
+function summary(d){
+  const init=rows[0],r=100*d.info/init.info,hidden=d.Q>0?100*d.hidden/d.Q:0;
+  $('info').textContent=num(d.info);$('rough').textContent=num(d.rough,2);
+  $('readable').textContent=num(d.score);$('cost').textContent=num(d.action);
+  $('eff').textContent=d.eff===null?'—':Math.abs(d.eff)>999?d.eff.toExponential(2):num(d.eff,3);
+  $('infoNote').textContent=num(r,1)+'% of initial content';
+  $('roughNote').textContent=num(d.rough/init.rough,2)+'× initial gradient energy';
+  $('readNote').textContent='Initial score '+num(init.score);
+  $('costNote').textContent='Priced cost '+num(d.action*p.price);
+  $('effNote').textContent=d.eff===null?'Undefined at zero action':'Gain '+(d.gain>0?'+':'')+num(d.gain);
+  $('netNote').textContent='Net '+num(d.net);
+  $('jump').textContent='Best sampled t = '+num(rows[best].t,3);
+  $('jump').title='Go to the earliest maximum net benefit of '+num(rows[best].net,6);
+  $('fullNote').textContent='Full score '+num(d.Q);
+  $('hiddenNote').textContent=num(hidden,1)+'% hidden by averaging';
+  let msg;
+  if(index===0)msg='The sensor starts at a zero crossing. Move time forward to see how the same window reads the changing field.';
+  else if(preset==='echo'&&index===M)msg='Opposing layers cancel in the height average. The x-only score is zero, yet resolving both coordinates yields '+num(d.wideband)+'. The full signal remains intact.';
+  else if(!p.wind&&!p.shear)msg=p.diff?'With no current, diffusion smooths the evidence. The action stays at zero even as information is lost.':'Without flow or diffusion, the field stays fixed. Change the wind to move the pattern.';
+  else if(!p.diff&&index===end)msg='The field has returned to its starting shape. The total action is '+num(d.action)+' despite zero net displacement of the field.';
+  else if(index===end&&p.diff>0)msg='The wind cycle is complete. Diffusion has erased '+num(100-r,1)+'% of the original mutual information. Reversing the current cannot recover it.';
+  else if(d.gain>1e-5&&r<99.999)msg='The channel has lost '+num(100-r,1)+'% of its mutual information, while the sensor score has risen from '+num(init.score)+' to '+num(d.score)+'. A better local reading can coexist with global loss.';
+  else if(hidden>15)msg='Averaging over height hides '+num(hidden,1)+'% of the global quadratic score. Inside this strip, resolving both coordinates raises the score from '+num(d.access)+' to '+num(d.wideband)+'.';
+  else if(!p.diff)msg='The flow preserves total information. The current sensor score is '+num(d.score)+' compared with '+num(init.score)+' at the start.';
+  else msg='The sensor now reads '+num(d.score)+'. The height average hides '+num(hidden,1)+'% of the full quadratic score. Use the plots to inspect earlier times.';
+  $('insight').innerHTML='<strong>At t = '+num(d.t,3)+'</strong> &nbsp;'+msg;
+}
+function progress(el){
+  const frac=(Number(el.value)-Number(el.min))/(Number(el.max)-Number(el.min));
+  el.style.setProperty('--pct',(frac*100)+'%');
+}
+function sync(){
+  inputs.forEach(id=>{
+    $(id).value=p[id];progress($(id));
+    $(id+'Out').textContent=num(p[id],({wind:2,shear:3,diff:4,width:3,price:2})[id]);
+  });
+  document.querySelectorAll('[data-key]').forEach(el=>el.setAttribute('aria-pressed',el.dataset.key===preset));
+  $('status').textContent=preset?'Preset':'Custom';
+  $('coarse').setAttribute('aria-pressed',String(!precise));$('fine').setAttribute('aria-pressed',String(precise));
+}
+function paint(){
+  if(dirty===2)solve();
+  if(dirty)observe();
+  dirty=0;redrawPending=false;
+  const d=rows[index];
+  $('time').value=index;progress($('time'));$('time').setAttribute('aria-valuetext',num(d.t,3));
+  $('readTime').textContent='t = '+num(d.t,3);
+  field(d);projection(d);summary(d);
+  plot('scores',[['Q',ink,false],['coarse',rust,true]],d);
+  plot('benefit',[['score',green,false],['net',rust,true]],d);
+}
+function refresh(level=0){dirty=Math.max(dirty,level);if(!redrawPending){redrawPending=true;requestAnimationFrame(paint)}}
+function pause(){running=false;cancelAnimationFrame(raf);$('play').innerHTML='<svg width="13" height="14" viewBox="0 0 13 14" fill="currentColor" aria-hidden="true"><path d="M1 1v12L12 7z"/></svg>Play'}
+function seek(i){pause();index=clamp(Math.round(i),0,end);refresh()}
+function toggle(){
+  if(running){pause();return}
+  if(index===end)index=0;
+  running=true;anchor=performance.now()-index*36;$('play').innerHTML='<svg width="13" height="14" viewBox="0 0 13 14" fill="currentColor" aria-hidden="true"><path d="M1 1h4v12H1zm7 0h4v12H8z"/></svg>Pause';
+  function tick(t){
+    if(!running)return;
+    const n=clamp(Math.round((t-anchor)/36),0,end);
+    if(index!==n||dirty){index=n;paint()}
+    if(index===end)pause();else raf=requestAnimationFrame(tick);
+  }
+  raf=requestAnimationFrame(tick);
+}
+function choose(key){
+  pause();preset=key;
+  [p.wind,p.shear,p.diff]=models[key];index=M;
+  sync();refresh(2);
+}
+$('field').onclick=e=>{
+  const r=$('field').getBoundingClientRect(),{left,span}=layout(r.width);
+  const px=e.clientX-r.left-left,py=e.clientY-r.top-28,height=r.height-52;
+  if(px<0||px>span||py<0||py>height)return;
+  const cur=sample;
+  sample=cur&&Math.hypot(px-span*cur.x,py-height*(1-ys[cur.j]))<10?null:
+    {x:px/span,j:clamp(Math.floor((1-py/height)*N),0,N-1)};
+  refresh();
+};
+$('field').onkeydown=e=>{
+  if(!['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Escape','Enter'].includes(e.key))return;
+  e.preventDefault();
+  if(e.key==='Escape'||(sample&&e.key==='Enter'))sample=null;
+  else{
+    if(!sample)sample={x:.25,j:N/2};
+    const key=e.key;
+    sample.x=clamp(sample.x+(key==='ArrowRight'?1:key==='ArrowLeft'?-1:0)/128,0,1);
+    sample.j=clamp(sample.j+(key==='ArrowUp'?1:key==='ArrowDown'?-1:0),0,N-1);
+  }
+  refresh();
+};
+$('play').onclick=toggle;$('rewind').onclick=()=>seek(0);
+$('reset').onclick=()=>{sample=null;precise=false;p.price=.1;p.width=.125;choose('plug')};
+$('time').oninput=()=>seek(Number($('time').value));
+$('jump').onclick=()=>seek(best);
+$('methodLink').onclick=()=>$('notes').open=true;
+document.querySelectorAll('[data-key]').forEach(el=>el.onclick=()=>choose(el.dataset.key));
+for(let id of inputs){
+  $(id).oninput=()=>{
+    pause();p[id]=Number($(id).value);const rebuild=id!=='price'&&id!=='width';
+    if(rebuild)preset=null;
+    sync();refresh(rebuild?2:1)
+  };
+}
+for(let id of ['coarse','fine'])$(id).onclick=()=>{precise=id==='fine';sync();refresh(1)};
+for(let id of ['scores','benefit']){
+  let el=$(id);
+  const goto=e=>{let r=el.getBoundingClientRect();seek((e.clientX-r.left-50)/(r.width-62)*end)};
+  el.onpointerdown=e=>{el.setPointerCapture(e.pointerId);goto(e)};
+  el.onpointermove=e=>{if(el.hasPointerCapture(e.pointerId))goto(e)};
+  el.onkeydown=e=>{
+    if(['ArrowLeft','ArrowRight','Home','End','ArrowDown','ArrowUp'].includes(e.key)){
+      e.preventDefault();
+      seek(e.key==='Home'?0:e.key==='End'?end:index+(['ArrowLeft','ArrowDown'].includes(e.key)?-1:1));
+    }
+  };
+}
+$('export').onclick=()=>{
+  if(dirty)paint();
+  const head='time,U,S,kappa,width,price,resolution,mutual_information_nats,quadratic_score,projected_score,hidden_score,gradient_energy,x_access,xy_access,selected_access,action,gain,net,efficiency,mean_real,mean_imag';
+  const body=rows.map(d=>[d.t,p.wind,p.shear,p.diff,p.width,p.price,precise?'xy':'x',d.info,d.Q,d.coarse,d.hidden,d.rough,d.access,d.wideband,d.score,d.action,d.gain,d.net,d.eff===null?'':d.eff,d.r,d.z].join(','));
+  let link=document.createElement('a');
+  link.href=URL.createObjectURL(new Blob([[head,...body].join('\n')+'\n'],{type:'text/csv;charset=utf-8'}));
+  link.download='shade-flow-'+(preset||'custom')+'-'+(precise?'xy':'x')+'.csv';link.click();
+  setTimeout(()=>URL.revokeObjectURL(link.href),3000);
+};
+window.addEventListener('resize',()=>refresh());
+sync();dirty=2;paint();
+</script>
+</body>
+</html>

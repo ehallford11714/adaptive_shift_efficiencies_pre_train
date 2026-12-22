@@ -1,0 +1,10 @@
+{
+  "attention_MAC": 18938880,
+  "attention_calls": 240,
+  "cache_bytes": 3317760,
+  "expected_MAC": 1094777856,
+  "linear_MAC": 1075838976,
+  "linear_calls": 1688,
+  "margin_error": 1.9073486328125e-06,
+  "total_MAC": 1094777856
+}

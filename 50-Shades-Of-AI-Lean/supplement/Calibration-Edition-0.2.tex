@@ -1,0 +1,1203 @@
+% Shade Theory. This is the editable master. Build with "tectonic Shade-Theory.tex".
+% All artwork, references and cross-references live in this file.
+% The textual IDs are permanent. Retain them even if chapters move.
+\documentclass[11pt,letterpaper]{article}
+\usepackage[letterpaper,left=0.98in,right=0.98in,top=0.93in,bottom=0.92in,headheight=15pt,headsep=18pt,footskip=32pt]{geometry}
+\usepackage{amsmath,amssymb,booktabs,fontspec}
+\IfFontExistsTF{Liberation Serif}{\setmainfont{Liberation Serif}[Scale=1.065]}{\setmainfont{Latin Modern Roman}}
+\IfFontExistsTF{IBM Plex Sans}{\setsansfont{IBM Plex Sans}[Scale=0.93]}{\setsansfont{Latin Modern Sans}}
+\usepackage{tikz,array}
+\usepackage{fancyhdr,hyperref}
+\definecolor{ink}{HTML}{132B42}
+\definecolor{teal}{HTML}{006B69}
+\definecolor{sea}{HTML}{B0E6DC}
+\definecolor{pale}{HTML}{EAF5F3}
+\definecolor{fog}{HTML}{E9EFF5}
+\definecolor{rust}{HTML}{A64521}
+\definecolor{muted}{HTML}{466076}
+\definecolor{sky}{HTML}{64B4DD}
+\definecolor{apricot}{HTML}{F6B277}
+\hypersetup{colorlinks=true,linkcolor=teal,urlcolor=teal,citecolor=teal,
+ pdftitle={Shade Theory | Readings, coordinate changes and affine stability},
+ pdfauthor={Shade Theory research project},pdfsubject={Working thesis, edition 0.2}}
+\newcommand{\edn}{0.2}
+\newcommand{\dateof}{20 December 2026}
+\newcommand{\R}{\mathbb{R}}\newcommand{\C}{\mathbb{C}}
+\newcommand{\N}{\mathbb{N}}\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\n}[1]{\lVert#1\rVert}\newcommand{\abs}[1]{\lvert#1\rvert}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\Af}{\mathcal A}\newcommand{\X}{\mathcal X}
+\newcommand{\der}{\,\mathrm{d}}\newcommand{\id}{\mathrm{id}}
+\newcommand{\op}[1]{\operatorname{#1}}
+\newcommand{\tc}[1]{{\color{teal}\textsf{\textbf{#1}}}}
+\newcommand{\code}[1]{{\footnotesize\ttfamily\detokenize{#1}}}
+\newcommand{\pf}{\textit{Proof.}\enspace}
+\newcommand{\fin}{\hfill\(\square\)}
+\newcommand{\src}[1]{\hyperlink{ref#1}{\textsf{\small[#1]}}}
+\newcommand{\key}[2]{\hypertarget{#1}{}\textsf{\textbf{\color{teal}#1\enspace#2.}}\enspace}
+\newcommand{\go}[1]{\hyperlink{#1}{\textsf{#1}}}
+\newcommand{\sub}[1]{\par\vspace{4pt}{\sffamily\bfseries\large\color{teal}#1}\par\nobreak}
+\newcommand{\note}[2]{\par\vspace{3pt}\noindent\begingroup\setlength{\fboxsep}{10pt}\colorbox{pale}{\parbox{\dimexpr\linewidth-20pt}{\tc{#1}\enspace #2}}\endgroup\par}
+\newcommand{\trail}[1]{\par\vfill\noindent\textcolor{sea}{\rule{\linewidth}{1.3pt}}\par\vspace{-2pt}{\sffamily\small\color{muted}#1\par}}
+\newcommand{\heading}[3]{\clearpage\gdef\runhead{#1}\pdfbookmark[1]{#2}{bookmark#3}\label{#3}\hypertarget{#3}{}{\noindent\sffamily\bfseries\color{teal}\small #1\par}\vspace{1pt}{\noindent\fontsize{23}{27}\selectfont\bfseries\color{ink}#2\par}\vspace{4pt}}
+\newcommand{\tocrow}[3]{\hyperlink{#1}{\textbf{#2}}\hfill \textcolor{muted}{\small #3}\hspace{10pt}\makebox[14pt][r]{\hyperlink{#1}{\pageref*{#1}}}\par}
+\newcommand{\bibrow}[3]{\par\noindent\hypertarget{ref#1}{}\makebox[28pt][l]{\tc{[#1]}}\parbox[t]{\dimexpr\linewidth-30pt}{#2\enspace\textcolor{muted}{#3}}\par}
+\newcommand{\doi}[2]{\href{https://doi.org/#1}{\textit{#2}}}
+\setlength{\parskip}{6pt}\setlength{\parindent}{0pt}
+\renewcommand{\arraystretch}{1.23}
+\linespread{1.055}\raggedbottom
+\setlength{\emergencystretch}{1.7em}
+\newcommand{\runhead}{WORKING THESIS}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\sffamily\bfseries\footnotesize\color{ink}SHADE THEORY}
+\fancyhead[R]{\sffamily\footnotesize\color{muted}RESEARCH EDITION\enspace / \enspace\edn}
+\fancyfoot[L]{\sffamily\footnotesize\color{muted}\runhead}
+\fancyfoot[R]{\sffamily\bfseries\small\color{teal}\thepage}
+\renewcommand{\headrulewidth}{0.25pt}
+\begin{document}
+\color{ink}
+\thispagestyle{empty}
+\pdfbookmark[0]{Shade Theory}{front}
+\begin{tikzpicture}[remember picture,overlay]
+\fill[ink] (current page.south west) rectangle (current page.north east);
+\begin{scope}[shift={(current page.south west)},x=1in,y=1in]
+\foreach \i in {0,...,30}{
+\pgfmathsetmacro{\amount}{100*\i/30}
+\pgfmathsetmacro{\xx}{0.97+6.53*\i/30}
+\pgfmathsetmacro{\ya}{2.54+0.060*\i}
+\pgfmathsetmacro{\yb}{2.54+0.002*\i*\i}
+\draw[teal!\amount!sky, line width=2.2pt] (\xx,\yb)--(\xx,\ya);
+\fill[sea] (\xx,\ya) circle (1.75pt);
+\fill[apricot] (\xx,\yb) circle (1.95pt);
+}
+\draw[apricot,very thick] (0.97,2.54) parabola (7.5,4.34);
+\draw[sea,very thick] (0.97,2.54)--(7.5,4.34);
+\node[anchor=west,text=sea,font=\sffamily\small] at (2.55,3.24){$t$};
+\node[anchor=west,text=apricot,font=\sffamily\small] at (4.8,2.88){$t^2$};
+\end{scope}
+\end{tikzpicture}
+\vspace*{0.3in}
+{\sffamily\bfseries\color{sea} WORKING THESIS\quad / \quad EDITION \edn\par}
+\vspace{0.86in}
+{\color{white}\fontsize{47}{54}\selectfont\bfseries Shade Theory\par}
+\vspace{0.1in}
+{\color{white}\fontsize{20}{26}\selectfont Readings, coordinate changes\\and affine stability\par}
+\vspace{0.44in}
+{\color{sea}\sffamily\large When does a change of coordinates preserve a blend?\\
+How much can we recover when it does not?\par}
+\vfill
+{\sffamily\color{white}\dateof\hfill Mathematics and formal verification\par}
+\vspace{0.1in}
+{\sffamily\color{sea}\small Developed from Ephraim Hallford's proposal for Shading Theory\par}
+\heading{FRONT MATTER}{Abstract and scope}{abstract}
+A painter records a swatch as navy. A second observer records only blue. The second reading may be accurate, yet it cannot recover the first. Now replace the word with a number and square every reading between zero and one. This change is reversible, but the number assigned to an equal blend of black and white changes from one half to one quarter. What information vanished in the first experiment? What mathematical structure changed in the second?
+
+This thesis develops \emph{Shade Theory} as a framework for answering those questions. It begins with maps on a shared set of objects and identifies the precise condition for translating one reading into another. It then asks when operations, neighborhoods, distances and integrals survive the translation. The guiding principle is to specify the observation, the operation and the permitted error separately.
+
+The quantitative problem concerns a continuous calibration $f$ on a real interval with $d$ Euclidean output coordinates. Let $D(f)$ measure the greatest disagreement between mixing before calibration and mixing after calibration. Let $E(f)$ be the smallest worst-case error of one affine line. The central question is to determine the least constant $C_d$ for which
+\[
+                         E(f)\le C_d D(f).
+\]
+The scalar answer is $1/2$. We prove strict increases from one to two to three coordinates, reduce the general question to at most $2d+1$ samples, and give an absolutely convergent expansion with finite coefficient tests. A different analysis uses weighted contacts and a one-dimensional integral inequality to control the constants uniformly in dimension.
+
+\sub{What this edition establishes}
+The proofs connect information partitions, quotient topology, approximation theory, convex geometry and complex analysis. Chapters on nonlinear composition and on the stability of analytic continuation explain the limits of the resulting calculus. A companion Lean 4 project checks the results identified in the proof register.
+
+\note{Scope of the claim.}{The low-dimensional expansions are exact representations. The suspected extremal curves in dimensions two and three still lack matching universal upper bounds. The final chapters distinguish these conjectures from proved inequalities.}
+\trail{This is a revisable mathematical manuscript. It makes no claim of institutional submission, peer review or publication priority. Earlier notes used the name \emph{Shading Theory}.}
+
+\heading{FRONT MATTER}{Reading guide and contents}{map}
+Start with the swatches in Chapter 1. Chapters 5--8 develop the extremal problem. Each of Chapters 9--11 can be read independently after Chapter 4. The last part develops stronger bounds and explains which new evidence would change the next edition.
+
+\sub{Part I \quad Foundations}
+\tocrow{intro}{1 \quad What a shade records}{The running example}
+\tocrow{fibers}{2 \quad Readings and factorization}{Exact and approximate recovery}
+\tocrow{ops}{3 \quad Transport of structure}{Operations, topology, integration}
+\tocrow{curve}{4 \quad The calibration problem}{Defect and best fit}
+\sub{Part II \quad Vector approximation}
+\tocrow{finite}{5 \quad From curves to finite samples}{Helly and interpolation}
+\tocrow{bounds}{6 \quad Dimension and witnesses}{Scalar, planar and spatial bounds}
+\tocrow{dual}{7 \quad Contact geometry}{Projections and upper bounds}
+\tocrow{series}{8 \quad Exact representations}{Algebraicity and a convergent series}
+\sub{Part III \quad Analysis}
+\tocrow{real}{9 \quad Real analysis}{Sharp smoothness estimates}
+\tocrow{complex}{10 \quad Complex analysis}{Rigidity and instability}
+\tocrow{dense}{11 \quad Restricted calibrations}{Polynomials and homeomorphisms}
+\sub{Part IV \quad Bounds, context and revision}
+\tocrow{spectral}{12 \quad Quantiles of the contacts}{A dimension-uniform ceiling}
+\tocrow{kernel}{13 \quad Symmetric configurations}{A high-dimensional lower bound}
+\tocrow{related}{14 \quad Related work}{What remains distinctive}
+\tocrow{next}{15 \quad Research program}{Experiments and open questions}
+\tocrow{ledger}{A \quad Proof register}{Lean and supporting calculations}
+\tocrow{biblio}{B \quad References}{Linked bibliography}
+\tocrow{revision}{C \quad Revision record}{Stable identifiers and conventions}
+\trail{Names such as \go{F1}, \go{D1} and \go{X1} are permanent references to results. The appendix records the type of evidence behind them. Chapter and page numbers can change.}
+
+\heading{01 \quad INTRODUCTION}{What a shade records}{intro}
+Place three swatches on a table. Give a painter a card with the exact name of each color. Give a visitor a shorter card with just two color families. Finally, ask a technician to assign a brightness reading to each swatch. All three people look at the same objects. What can each one infer from the other two cards?
+
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm,font=\sffamily]
+\foreach \x/\lab in {0/Swatch,3.8/Family,7.25/Brightness,10.75/Navy?}{
+\node[anchor=west,text=muted] at (\x,0){\bfseries\small\lab};}
+\foreach \y/\col/\name/\fam/\val/\ans in {-.74/ink/Navy/Blue/20/Yes,-1.58/sky/Sky blue/Blue/80/No,-2.42/apricot/Apricot/Orange/80/No}{
+\fill[\col,rounded corners=2pt] (.08,\y-.26) rectangle (1.16,\y+.26);
+\node[anchor=west] at (1.33,\y){\name};
+\node[anchor=west] at (3.8,\y){\fam};
+\node[anchor=west] at (7.25,\y){\val};
+\node[anchor=west] at (10.75,\y){\ans};}
+\draw[sea,line width=1pt] (.1,-.3)--(13.3,-.3);
+\end{tikzpicture}
+\end{center}
+{\small\color{muted}Figure 1. Invented readings on a 0--100 scale. The numbers illustrate partitions of a set. No numerical colorimetry is implied.}
+
+The family card answers “is it blue?” without error. It cannot answer “is it navy?” because the same word would require two answers. The brightness card separates the two blue swatches but merges sky blue with apricot. On this table, knowing both cards identifies the swatch.
+
+Now supply a fourth card, darkness, with entries $100-b$ whenever the brightness is $b$. Brightness and darkness identify exactly the same pairs. A dark swatch with $b\le25$ meets the translated cutoff $100-b\ge75$. Applying the old inequality to the new number would reverse its meaning. Preserving a numerical formula and preserving the question it answers are separate demands.
+
+\sub{Three questions organize the thesis}
+\textbf{Recovery.} Given one reading, can we reconstruct another? This is a question about which objects share a label.
+
+\textbf{Structure.} Given a translation, does it commute with an operation such as blending? To answer, we have to say how each side defines the operation.
+
+\textbf{Stability.} When the two ways of blending disagree by at most $\delta$, how close is the calibration to a map that respects every blend? A uniform estimate converts a test on every chord into one global guarantee.
+
+\trail{Chapter 2 resolves recovery. Chapter 3 explains which structures carry over. Beginning with Chapter 4 the object set is usually a continuum of tone levels.}
+
+\heading{02 \quad FOUNDATIONS}{Readings and factorization}{fibers}
+\key{F0}{Definitions}Let $X$ be a set of objects. A \emph{reading} is a map $p:X\to A$. Its observed palette is $A_p=p(X)$. Its fiber over $a$ is $p^{-1}\{a\}$. Write $x\sim_p y$ when $p(x)=p(y)$. A shade at resolution $p$ is the class $[x]_p$, or equivalently its observed label. A \emph{chart} is a reading that is bijective onto its coordinate space.
+
+Say $p$ refines $q$ when $\sim_p\,\subseteq\,\sim_q$. A more detailed reading makes at least the distinctions made by the coarser reading. The direction of a translation is from the finer palette to the coarser one.
+
+\key{F1}{Translation theorem}There exists a unique map $T_{pq}:A_p\to A_q$ satisfying $T_{pq}\circ p=q$ precisely when $p$ refines $q$.
+
+\pf If $p(x)=p(y)$, applying any such $T_{pq}$ gives $q(x)=q(y)$. Conversely, for $a\in A_p$ choose $x$ with $p(x)=a$ and put
+\[
+                            T_{pq}(a)=q(x).
+\]
+The refinement condition makes the choice immaterial. This formula forces the value at every observed label, proving uniqueness. An unused label would have no such constraint.\fin
+
+\key{F2}{Composition and reversal}Whenever the indicated refinements hold,
+\[
+ T_{pp}=\id_{A_p},\qquad T_{qr}\circ T_{pq}=T_{pr}.
+\]
+Both sides agree after precomposition with $p$, hence agree by surjectivity. If the two readings induce the same equivalence relation, the two translations are inverse bijections. Conversely an invertible translation implies equality of the relations. Either reading may still identify many objects of $X$.
+
+\sub{How to combine two descriptions}
+Order partitions by inclusion of their equivalence relations. The reading $x\mapsto(p(x),q(x))$ induces their intersection and so gives their greatest lower bound. The least upper bound is the equivalence relation generated by their union. Explicitly permit finite chains whose consecutive members agree in either reading. Every common coarsening must identify the ends of every such chain. In Figure 1 this last construction merges all three swatches.
+
+\trail{The quotient $X/{\sim_p}\simeq A_p$ is canonical. The partition order is classical \src{1}. The formal statements use observed palettes to avoid arbitrary decisions on unused labels.}
+
+\heading{02 \quad FOUNDATIONS}{How much error does a label force?}{recovery}
+\key{F3}{Observable descent}A property $P$ can be decided exactly on receipt of $p(x)$ if and only if $P$ has the same truth value throughout each fiber. Apply \go{F1} to the truth-valued reading. For instance, the navy property fails on the blue fiber in Figure 1.
+
+Let $q:X\to\R$ now be a measurement. A decoder $T:A\to\R$ estimates $q(x)$ from $p(x)$. No continuity or measurability of $T$ is assumed here.
+
+\key{F4}{Exact tolerance criterion}For every $\varepsilon\ge0$,
+\[
+\begin{split}
+&\exists T\quad \forall x,\quad |q(x)-T(p(x))|\le\varepsilon\\
+&\hspace{10mm}\Longleftrightarrow\quad
+\forall x,y,\quad p(x)=p(y)\ \Rightarrow\ |q(x)-q(y)|\le2\varepsilon.
+\end{split}
+\]
+\pf Necessity follows by inserting the common decoded value and using the triangle inequality. On each observed fiber the condition bounds the range $S_a=\{q(x):p(x)=a\}$. Define
+\[
+                T_*(a)=\frac{\inf S_a+\sup S_a}{2}.
+\]
+Every value in $S_a$ lies within half the width of this interval of $T_*(a)$. Its width is at most $2\varepsilon$, even if the extreme values are approached only in a limit. Assign zero to unused labels.\fin
+
+\sub{The blue fiber in numbers}
+The two blue brightness values are 20 and 80. The least possible worst-case error is 30. Predicting 50 makes both errors equal, while predicting 60 makes the first error 40. If each swatch is equally likely the mean and midpoint happen to coincide. Reweighting the swatches changes the mean while leaving the worst-case problem unchanged.
+
+\sub{Why vectors behave differently}
+For Euclidean $q$ the optimal fiber error is its smallest enclosing-ball radius. For a bounded nonempty fiber the continuous radius objective tends to infinity with the center's norm, so it attains its minimum. Half the diameter remains necessary. An equilateral triangle of side one has radius $1/\sqrt3>1/2$. Its centroid attains this radius and the average squared distance to any other center increases by the squared shift.
+
+\trail{This distinction anticipates Chapter 6. The optimal constant for one number does not automatically apply to a vector measured in Euclidean norm.}
+
+\heading{03 \quad STRUCTURE}{Transporting an operation}{ops}
+Let $m:X^k\to X$ be a $k$-input operation. If all we retain is $p(x)$, when can we still apply $m$? For $k=2$ imagine receiving only the names of two colors and being asked for the name of their mixture.
+
+\key{O1}{Compatibility}There is an induced operation $\bar m:A_p^k\to A_p$ with $\bar m(p(x_1),\ldots,p(x_k))=p(m(x_1,\ldots,x_k))$ exactly when
+\[
+ x_i\sim_p y_i\text{ for each }i
+ \quad\Longrightarrow\quad
+ m(x_1,\ldots,x_k)\sim_p m(y_1,\ldots,y_k).
+\]
+Apply \go{F1} to the coordinatewise reading on $X^k$ and the output reading $p\circ m$. For a family of operations this condition is the usual definition of a congruence \src{2}. Every identity between terms descends because evaluation commutes with the reading, as an induction on the expression shows.
+
+\sub{A failure that can be checked by hand}
+On $[0,1]$ use the two labels low for $t<1/2$ and high otherwise. The pairs $(0,0.6)$ and $(0.4,0.8)$ both have input labels (low, high). Their arithmetic means have labels low and high respectively. A table on the two labels cannot reproduce ordinary averaging.
+
+\key{O2}{Change of chart}For charts $s:X\to A$ and $t:X\to B$, the only transition agreeing with both readings is $T=t\circ s^{-1}$. Every operation admits transport by
+\[
+ m_s(a_1,\ldots,a_k)=s\big(m(s^{-1}a_1,\ldots,s^{-1}a_k)\big).
+\]
+Cancel inverses to get $T\circ m_s=m_t\circ T^{\times k}$. An observable $u:X\to Y$ instead satisfies $u_t\circ T=u_s$ with $u_s=u\circ s^{-1}$. The first formula relabels inputs and outputs. The second relabels inputs only.
+
+\note{A test for a prescribed operation.}{If both coordinate spaces arrive with fixed blend formulas $B_A$ and $B_B$, one must still check $T(B_A(a,b))=B_B(Ta,Tb)$. This test can fail for a bijection.}
+\trail{The Lean library verifies binary descent and chart transport. The finite-arity version is the written application of \go{F1} above.}
+
+
+\heading{03 \quad STRUCTURE}{Topology, paths and distance}{topology}
+A blue region can have a boundary. Two swatches can be joined by a continuous path through the palette. A scale can measure the length of that path. Each of these statements requires a choice of structure.
+
+\key{T1}{The quotient topology}Give $X$ a topology. Equip $A_p$ with the quotient topology, declaring $V$ open exactly when $p^{-1}(V)$ is open. For a map $g:A_p\to Y$ into a topological space, one has
+\[
+                g\text{ continuous}\ \Longleftrightarrow\
+                g\circ p\text{ continuous}.
+\]
+Indeed, $(g\circ p)^{-1}(U)=p^{-1}(g^{-1}(U))$ for every open $U$. Thus a continuous reading $q$ constant on the fibers induces a continuous translation. A separately chosen topology on the palette need not have this property \src{3}.
+
+For example, the map $s\mapsto e^{2\pi i s}$ from $[0,1]$ onto the unit circle identifies the two endpoints. It is a closed surjection by compactness and the Hausdorff property, hence a quotient map. A continuous numerical observation on the interval descends to the circle precisely when it agrees at both ends. The function $\cos(2\pi s)$ descends, while $s$ itself fails that test. Using $[0,1)$ makes the parameter unique but the inverse jumps at the seam.
+
+\key{T2}{Chart criterion}For a bijective chart $s:X\to A$ write $\tau_s=\{s^{-1}(U):U\text{ open in }A\}$. Then $T=t\circ s^{-1}$ is continuous if and only if $\tau_t\subseteq\tau_s$. It is a homeomorphism exactly when $\tau_t=\tau_s$. This follows by testing every inverse image. Applying continuity in both directions transports open, closed, compact and connected sets. Paths transport by composition. Applying the same argument to a continuous family of paths transports homotopies.
+
+\key{T3}{Metric criterion}With distances fixed on each palette, the transition is an isometry precisely when
+\[
+                   d_A(sx,sy)=d_B(tx,ty)\quad(x,y\in X).
+\]
+Every isometry onto the target is a homeomorphism. Squaring on $[0,1]$ is a homeomorphism with inverse square root, yet the distance between 0 and $1/2$ drops to $1/4$.
+
+\trail{The chart statements have formal counterparts in \code{ShadingAnalysis.lean}. The quotient-space and circle arguments here use classical topology.}
+
+\heading{03 \quad STRUCTURE}{Integrating over coordinates}{measure}
+Let $(X,\mu)$ be a measure space. A measurable reading $p$ gives a measure $\nu$ on its palette by $\nu(B)=\mu(p^{-1}(B))$. We write $\nu=p_\#\mu$. If the sampling distribution matters, it belongs in the change of coordinates.
+
+\key{M1}{Transport of an integral}For integrable $g$ under $\nu$,
+\[
+               \int_{A_p} g(a)\der\nu(a)=\int_X g(p(x))\der\mu(x).
+\]
+For indicators this is the definition. Extend by linearity to simple functions, by monotone convergence to nonnegative functions, and by splitting signs to integrable real functions. For a chart with measurable inverse, substitute $g=f\circ p^{-1}$ to recover the original integral of $f$. For a coarse palette the same substitution is available when $f=g\circ p$ with measurable $g$.
+
+\sub{Why the measure must change}
+Take $x$ uniform on $[0,1]$, $p(x)=x^2$ and $f(x)=x$. The distribution function of $a=x^2$ is $\sqrt a$, hence its density on $(0,1)$ is $1/(2\sqrt a)$. The transported expectation is
+\[
+      \int_0^1\sqrt a\,\frac{\der a}{2\sqrt a}=\frac12.
+      \qquad\text{Uniform weighting of $a$ gives}\qquad
+      \int_0^1\sqrt a\der a=\frac23.
+\]
+The difference comes entirely from which swatches receive weight.
+
+\key{M2}{A family of charts}Let $(\Theta,\pi)$ carry a probability measure and let $s_\theta$ be measurable charts with measurable inverses. Since every inner integral is the same finite number, integrating the resulting constant over the parameter space gives
+\[
+ \int_\Theta\left(\int f(s_\theta^{-1}(a))\der(s_\theta)_\#\mu(a)\right)\der\pi(\theta)
+ =\int_X f\der\mu .
+\]
+For a chart-dependent score such as blending error the inner values may vary. Joint measurability and integrability become relevant if one wants to exchange integrals. A distribution over charts is additional model information.
+
+\trail{For a finite partition the least mean-square decoder is the conditional mean on each positive-mass fiber. Expanding $(q-c)^2$ about that mean proves this directly. Compare the worst-case midpoint in \go{F4}.}
+
+\heading{04 \quad CALIBRATION}{Two routes through a blend}{curve}
+Let $I=[0,1]$ and $V=\R^d$ with Euclidean norm. Given $x,z\in I$ and $u\in I$, write $B_u(x,z)=(1-u)x+uz$. Use the same formula for vectors. A continuous map $f:I\to V$ is a calibration. We do not require it to be invertible. Its blend residual is
+\[
+  \Delta_u f(x,z)=f(B_u(x,z))-B_u(f(x),f(z)).
+\]
+
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm,font=\small]
+\node (a) at (1,2.25) {$(x,z)$};
+\node (b) at (9.7,2.25) {$B_u(x,z)$};
+\node (c) at (1,0) {$(f(x),f(z))$};
+\node (d) at (9.7,0) {$B_u(f(x),f(z))$};
+\draw[->,thick,teal] (a)--node[above] {\sffamily blend in the input interval} (b);
+\draw[->,thick,teal] (a)--node[left] {$f\times f$} (c);
+\draw[->,thick,teal] (c)--node[above] {\sffamily blend in the output space} (d);
+\draw[->,thick,rust] (b)--node[right,align=left] {$f$\\[-1pt]\scriptsize compare outputs} (d);
+\end{tikzpicture}
+\end{center}
+{\small\color{muted}Figure 2. The arrows give the same result precisely when the residual vanishes.}
+
+\key{D1}{Two errors}The worst disagreement $D$ and the least error $E$ of one affine line are
+\[
+ D(f)=\max_{x,z,u\in I}\n{\Delta_u f(x,z)},\qquad
+ E(f)=\min_{a,b\in V}\max_{t\in I}\n{f(t)-a-tb}.
+\]
+The maximum exists by continuity on a compact domain. For $E$, testing the zero line provides a finite upper bound. The errors at 0 and 1 then bound $a$ and $a+b$, hence $b$. Minimize the continuous objective on this closed bounded parameter set. The coefficients are unrestricted. In particular a fitted color can fall outside a prescribed gamut.
+
+\key{D2}{Exact blending}Taking $x=0,z=1$ shows $D(f)=0$ implies $f(t)=f(0)+t(f(1)-f(0))$. Every affine map has zero residual by expansion. Thus $D=0$ exactly when $E=0$. An endpoint-fixing scalar calibration with this property is the identity. No regularity assumption is needed for this exact, all-weights argument.
+
+\trail{For $x<y<z$ the equivalent knot test uses $u=(y-x)/(z-x)$. Reversing the endpoints replaces $u$ by $1-u$. Coincident endpoints and endpoint weights contribute zero.}
+
+\heading{04 \quad CALIBRATION}{Removing the affine part}{quot}
+\key{D3}{A first comparison}For every continuous curve,
+\[
+                   \tfrac12D(f)\le E(f)\le D(f).
+\]
+Indeed, put $r=f-L$ for an affine $L$. Then $\Delta f=\Delta r$, so each chord error is bounded by $2\n r_\infty$. Minimize over $L$. Conversely, the particular line through the two endpoint readings has error at most $D(f)$.
+
+\sub{An algebra of errors}
+Write $P$ for either $D$ or $E$. For scalar $\lambda$, affine $L$ and compatible curves,
+\[
+ P(\lambda f)=|\lambda|P(f),\qquad P(f+g)\le P(f)+P(g),\qquad P(f+L)=P(f).
+\]
+For $D$ these statements follow by linearity of each residual. For $E$ scale, sum or shift the competing lines, using the inverse transformation to obtain equality when applicable. For a linear output transformation $A$, $P(Af)\le\n A P(f)$. Orthogonal coordinate changes preserve both values by applying the inverse. Affine bijections of input intervals preserve the chord parameters and the set of candidate lines.
+
+\key{T4}{The quotient norm}Let $\X=C(I,V)$ and $\Af=\{t\mapsto a+tb\}$. Both seminorms descend to genuine norms on $\X/\Af$ because their common kernel is exactly $\Af$. Here $E$ is the usual quotient norm. By \go{D3},
+\[
+  B_E(0,r/2)\subseteq B_D(0,r)\subseteq B_E(0,r).
+\]
+Thus they give the same topology. The subspace $\Af$ is finite dimensional and closed. The quotient of a Banach space by a closed subspace is complete, so either norm gives a Banach space.
+
+\sub{A concrete representative}
+The bounded linear map $Pf(t)=f(t)-(1-t)f(0)-tf(1)$ kills exactly $\Af$ and fixes every curve vanishing at both ends. Each coset therefore has a unique such representative. Since $E(f)\le\n{Pf}_\infty\le D(f)\le2E(f)$, identifying the quotient with this closed subspace also gives a direct completeness proof.
+
+\trail{Lean checks both descended norms and the equality of their topologies. The completeness argument on this page is a written extension.}
+
+\heading{04 \quad CALIBRATION}{Composing and perturbing calibrations}{calculus}
+\key{D4}{Perturbation}For continuous curves in the same target,
+\[
+ |D(f)-D(g)|\le2\n{f-g}_\infty,\qquad
+ |E(f)-E(g)|\le\n{f-g}_\infty .
+\]
+Use the reverse triangle inequality for each seminorm and compare with the zero line. Both sublevel sets are convex. Each defect constraint also passes to pointwise limits since only three evaluations are involved. For a common fit radius, two endpoint values bound the coefficients of candidate lines eventually along any convergent net. A convergent subnet in a compact coefficient ball gives a fit to the pointwise limit.
+
+\key{D5}{Composition}Let $f:I\to I$ and $G:I\to V$ be continuous. Assume
+\[
+              m|s-t|\le\n{G(s)-G(t)}\le K|s-t|
+\]
+with $0\le m\le K$. Then
+\[
+       mD(f)-D(G)\le D(G\circ f)\le KD(f)+D(G).
+\]
+To prove this, put $v=B_u(f(x),f(z))$ and insert $G(v)$ to obtain
+\[
+ \Delta_u(G\circ f)(x,z)=G(f(B_u(x,z)))-G(v)+\Delta_uG(f(x),f(z)).
+\]
+Apply both triangle inequalities and take suprema. If $f$ is onto, every pair of inputs of $G$ appears on the right. Solving for that residual yields the additional estimate
+\[
+                  |D(G\circ f)-D(G)|\le K D(f).
+\]
+When $G:I\to I$ is a homeomorphism with $m>0$, taking $f=G^{-1}$ and using $D(\id)=0$ gives
+\[
+                  mD(G^{-1})\le D(G)\le K D(G^{-1}).
+\]
+
+\sub{What a measurement error costs}
+If the recorded curve $g$ is uniformly within $\varepsilon$ of the underlying one and $D(g)\le\delta$, then $E(f)\le C_d\delta+\varepsilon$ once $C_d$ is known. This follows by reusing the fitted line for $g$. A list of samples alone supplies no such uniform control without a model for the gaps.
+
+\trail{The sublevel statements do not require the pointwise limit to be continuous. The continuous-curve definitions in \go{D1} and the finite-radius predicates in Lean have distinct domains.}
+
+
+\heading{04 \quad CALIBRATION}{Averaging the calibrations themselves}{random}
+\key{M3}{An integral over a family of maps}Let $\Theta$ be a compact metric space with Borel probability measure $\pi$. Suppose $\theta\mapsto f_\theta\in C(I,\R^d)$ is continuous in the uniform norm. We can average the actual calibration functions because they share a domain, a target and a vector addition rule. Define
+\[
+                \bar f(t)=\int_\Theta f_\theta(t)\der\pi(\theta).
+\]
+This is a different experiment from \go{M2}, where the observable and its distribution were both transported. Here the input coordinate is fixed, and the output readings are averaged.
+
+For either seminorm $P\in\{D,E\}$ we have
+\[
+ P(\bar f)\le \int_\Theta P(f_\theta)\der\pi(\theta),\qquad
+ |P(\bar f)-P(g)|\le\int_\Theta P(f_\theta-g)\der\pi(\theta).
+\]
+For finite averages the first assertion is the triangle inequality and homogeneity. For compact $\Theta$, cover the image by finitely many uniform balls of radius $\varepsilon$. Assign each parameter to the first ball containing its image. These sets form a measurable partition. Replace each function by its ball center. The approximation error in the averaged curve is at most $\varepsilon$. By \go{D4} the integrated seminorm changes by at most $2\varepsilon$. Let $\varepsilon$ decrease to zero. Apply this inequality to $f_\theta-g$ and then the reverse triangle inequality to prove the second assertion.
+
+\sub{Two charts that hide each other's curvature}
+For $0<\alpha<1$, assign equal probability to the two charts defined by
+\[
+           f_+(t)=t+\alpha(t^2-t),\qquad f_-(t)=t-\alpha(t^2-t).
+\]
+Both fix the endpoints and have slopes between $1-\alpha$ and $1+\alpha$. They are increasing homeomorphisms. By the quadratic calculation in \go{R3}, each has defect $\alpha/4$ and best affine error $\alpha/8$. Their average is the identity. Thus
+\[
+           D(\bar f)=0,\qquad \int_\Theta D(f_\theta)\der\pi(\theta)=\alpha/4.
+\]
+A linear average response cannot certify that the individual instruments are linear. This example gives a reason to retain the distribution of chart errors alongside the average chart.
+
+\trail{The general integral inequality is a written consequence of the verified seminorm laws. A family of unrelated color names would require a common numerical representation before this average is defined.}
+
+\heading{05 \quad FINITE REDUCTION}{From curves to finite samples}{finite}
+\key{C0}{Sharp constant}For each positive integer $d$ define
+\[
+ C_d=\sup_{\substack{f\in C(I,\R^d)\\D(f)>0}}\frac{E(f)}{D(f)}
+     =\min\{C\ge0:E(f)\le C D(f)\text{ for all }f\}.
+\]
+The equality follows from \go{D2} and \go{D3}. On the quotient of Chapter 4 this is the operator norm of the identity from the $D$ norm to the $E$ norm. The number $C_d$ exists even if no individual curve attains the supremum.
+
+For a finite ordered set $S$ of real knots and values $v_i$ define $E_S$ by fitting just these values. Set $D_S$ equal to the largest norm of
+\[
+ e_{ijk}=v_j-\frac{t_k-t_j}{t_k-t_i}v_i-\frac{t_j-t_i}{t_k-t_i}v_k
+               \quad (i<j<k),
+\]
+with zero for an empty triple set. Assign $E_\varnothing=0$.
+
+\key{C1}{Finite test theorem}A nonnegative $C$ works for all continuous curves exactly when $E_S\le C D_S$ for every table with at most $2d+1$ knots. The locations must range over all ordered knots. There is no single universal grid of five or seven prescribed locations.
+
+\sub{First direction. Small tests imply a global fit}
+Fix a curve and put $r=CD(f)$. At each $t$ the permissible coefficients form a closed convex set in $\R^{2d}$,
+\[
+                     K_t=\{(a,b):\n{f(t)-a-tb}\le r\}.
+\]
+Every subfamily of size at most $2d+1$ intersects by the finite hypothesis, since restriction can only decrease defect. By Helly's theorem \src{4} every finite subfamily intersects. To handle the infinite family, intersect everything with $K_0\cap K_1$. This set is compact because the endpoint constraints bound $a$ and $b$. The resulting closed sets have the finite intersection property, hence a common point. Its line works for the entire interval.
+
+\trail{Helly gives a count of constraints in a certificate of failure. It does not locate the constraints. The reverse direction requires an extension preserving the defect.}
+
+\heading{05 \quad FINITE REDUCTION}{Why interpolation adds no error}{polygon}
+\key{C2}{Polygonal extension}Given any table with at least two distinct knots, join consecutive values by straight segments to obtain $P$ on their span. Then
+\[
+                          E(P)=E_S,\qquad D(P)=D_S.
+\]
+Here the definitions on the left use the entire span. Rescaling that span affinely to $I$ changes neither value.
+
+\pf Restricting to the knots gives both lower bounds. For each line $L$, the residual $P-L$ on a segment interpolates its endpoint residuals. Convexity of the norm bounds the error by the larger endpoint error, proving the equality for $E$.
+
+For the other direction multiply the residual by its span. For $x\le y\le z$ write
+\[
+   H(x,y,z)=(z-x)P(y)-(z-y)P(x)-(y-x)P(z).
+\]
+We need $\n H\le D_S(z-x)$. On any segment where $P$ is affine in one moving argument, $H$ is affine in that argument with the other two fixed. Consequently
+\[
+                      \n{H(x,y,z)}-D_S(z-x)
+\]
+is convex in the moving argument. It is zero if two adjacent arguments coincide. Start with an arbitrary ordered triple. Move $y$ to an endpoint of its segment clipped to $[x,z]$, choosing the end where this expression is largest. If it is still positive, that endpoint is a knot. Next move $x$ on its segment clipped below $y$, and then $z$ on its segment clipped above $y$. A positive value would lead to a strictly ordered triple of knots with a positive value, contrary to the definition of $D_S$.\fin
+
+\sub{Second direction of the finite test theorem}
+A continuous universal inequality now applies to the interpolant and yields the very same inequality on the table. Tables of size zero, one or two admit exact affine fits. This completes \go{C1}.
+
+\note{A useful distinction.}{Interpolation specifies what happens between the knots. Without that hypothesis an unobserved bump can be arbitrarily large. Chapter 9 gives a separate guarantee from a derivative bound.}
+\trail{Formal proof route\enspace \code{SharpPolygon} $\to$ \code{SharpFinite} and \code{SharpContact} $\to$ \code{good_iff_finite}.}
+
+\heading{06 \quad DIMENSION}{The scalar answer and a simplex}{bounds}
+\key{B1}{One channel}For any three ordered scalar observations let $e$ be their signed middle chord error. Move the endpoint chord vertically by $e/2$. The three errors become $-e/2,e/2,-e/2$. Thus \go{C1} with $d=1$ gives $C_1\le1/2$. The reverse inequality follows from \go{D3} using $t^2$ as a nonaffine example. In fact every continuous scalar curve has
+\[
+                             E(f)=D(f)/2 .
+\]
+This is the interval result of Nikodem and Wąsowicz \src{5}. The finite proof explains why three observations suffice.
+
+\key{B2}{Monotonicity and elementary bounds}Embed a curve by adding zero coordinates. Orthogonal projection sends any fit in the larger space to one at least as good in the original space. The embedded curve has unchanged defect. Thus $C_m\le C_d$ if $m\le d$. Fitting each coordinate to accuracy $D/2$ and adding the squared errors gives $C_d\le\sqrt d/2$. Together with \go{D3} this implies the existence of $C_\infty=\lim_{d\to\infty}C_d\le1$.
+
+\key{B3}{A simplex lower bound}For all $d\ge1$,
+\[
+                   \sqrt{\frac{d}{2(d+1)}}\le C_d .
+\]
+Take the $d+1$ standard basis vectors in $\R^{d+1}$, subtract their centroid, and identify the coordinate-sum-zero hyperplane isometrically with $\R^d$. The vertices $v_0,\ldots,v_d$ have norm $\sqrt{d/(d+1)}$ and pairwise distance $\sqrt2$. Every center has maximum distance at least the common radius because its mean squared distance is $d/(d+1)$ plus the squared norm of the center.
+
+Give times $\pm i$ the value $v_i$ for $0\le i\le d$. The defect is at most the diameter by convexity. If $a+tb$ fits with error $r$, averaging its two residuals at opposite knots shows $\n{v_i-a}\le r$. Apply the radius bound and \go{C2}. This inserts the regular simplex from Jung's enclosing-ball problem \src{6} into an affine-fit problem.
+
+\trail{Each vertex is observed twice except the center. Symmetry eliminates the slope. More asymmetric data can force a larger ratio.}
+
+\heading{06 \quad DIMENSION}{A four-point planar obstruction}{plane}
+\key{B4}{Planar certificate}A four-knot example proves that
+\[
+               C_2\ \ge\ \frac{\sqrt{827+73\sqrt{73}}}{64}
+                            =0.59512839045\ldots .
+\]
+Set $q=\sqrt{73}$, $m=\sqrt{22-2q}$ and $u=(11-q)/6$. Define
+\[
+  a=\frac{(5+q)m}{32},\quad c=\frac{q-3}{16},\quad
+  b=\frac{(1+q)m}{48},\quad e=\frac{q+13}{24}.
+\]
+Use the four columns of this table and interpolate in time.
+\begin{center}
+\begin{tabular}{lcccc}\toprule
+Time & $0$ & $u$ & $1-u$ & $1$\\ \midrule
+Value & $(a,c)$ & $(-b,-e)$ & $(-b,e)$ & $(a,-c)$\\
+Weight & $b$ & $a$ & $a$ & $b$\\ \bottomrule
+\end{tabular}
+\end{center}
+The identities $a^2+c^2=b^2+e^2=1$ and $bc=(1-2u)ae$ follow by substituting $q^2=73$ and $m^2=22-2q$. The latter cancels the first moment, while the weighted vector sum is zero by symmetry. Thus, writing $w_i$ for the weights and $v_i$ for the values, every line $L$ satisfies
+\[
+ \sum_i w_i\n{v_i-L(t_i)}^2=\sum_i w_i+\sum_i w_i\n{L(t_i)}^2.
+\]
+At least one error is at least one. The zero line attains one everywhere on the knots, hence $E=1$.
+
+There are four triples. Reflection reduces their squared discrepancies to two expressions. With $k=u/(1-u)=(q-3)/8$ they are
+\[
+\begin{aligned}
+ (a+b)^2+[e+(1-2u)c]^2
+ &= (827-73q)/72,\\
+ (1-k)^2(a+b)^2+[(1+k)e+(1-k)c]^2
+ &= (827-73q)/72 .
+\end{aligned}
+\]
+The same two substitutions verify these equalities. Now \go{C2} gives the exact defect. Inverting it yields \go{B4}.
+
+\trail{An attained ratio proves a lower bound. To equate it with $C_2$, an upper argument must still cover all configurations of up to five knots, including nonsymmetric ones.}
+
+\heading{06 \quad DIMENSION}{A five-point spatial obstruction}{space}
+\key{B5}{Spatial certificate}Put $u=64142097187/173124963462$. Use the following exact rational numbers, including the terminating decimals.
+\begin{center}
+\begin{tabular}{crrrc}\toprule
+$t_i$ & $v_i^{(1)}$ & $v_i^{(2)}$ & $v_i^{(3)}$ & Weight\\ \midrule
+$0$ & $0.324123$ & $0.843126$ & $0.429049$ & $w_0$\\
+$u$ & $0.388102$ & $-0.418048$ & $-0.821348$ & $w_1$\\
+$1/2$ & $-1$ & $0$ & $0$ & $w_2$\\
+$1-u$ & $0.388102$ & $-0.418048$ & $0.821348$ & $w_1$\\
+$1$ & $0.324123$ & $0.843126$ & $-0.429049$ & $w_0$\\ \bottomrule
+\end{tabular}
+\end{center}
+Take $w_0=0.418048$, $w_1=0.843126$ and $w_2=2(0.324123w_0+0.388102w_1)$. The weights are positive. Direct multiplication gives $\sum_i w_i v_i=\sum_i w_i t_i v_i=0$ with the reflected weights understood. In particular the choice of $u$ cancels the time moment of the third coordinate.
+
+Writing $W=2w_0+2w_1+w_2$, the same expansion as in \go{B4} gives
+\[
+ E^2\ge W^{-1}\sum_i w_i\n{v_i}^2>0.99999996.
+\]
+For the defect, test all ten triples by the denominator-free inequality
+\[
+ \n{(t_k-t_i)v_j-(t_k-t_j)v_i-(t_j-t_i)v_k}^2
+       \le 2.46416428(t_k-t_i)^2 .
+\]
+All are rational comparisons. The companion file \code{CalibrationWitness.lean} checks them individually. Since $(0.6370377)^2(2.46416428)<0.99999996$, the interpolated ratio exceeds $0.6370377$. We record the conservative statement
+\[
+                              C_3\ge0.6370377 .
+\]
+An additional symbolic calculation in Chapter 15 improves this number slightly within a symmetric family. No assumption of symmetry enters the definition of $C_3$.
+
+\trail{The table gives a reproducible lower bound without a floating-point solver. The next chapter proves that every planar curve has a smaller ratio.}
+
+
+\heading{07 \quad CONTACT GEOMETRY}{Where the best line touches}{dual}
+\key{P1}{Contact criterion}Suppose $f$ is nonaffine, $L$ a best line, $E=E(f)$, and $D=D(f)$. There are distinct contact times $t_i$, positive weights $p_i$ summing to one, and unit vectors $r_i$ such that
+\[
+ f(t_i)-L(t_i)=E r_i,\qquad
+ \sum_i p_i r_i=0,\qquad \sum_i p_i t_i r_i=0,\qquad 3\le n\le2d+1 .
+\]
+This is the affine instance of the characterization of best vector approximation used by Braess and Dette \src{7}.
+
+\pf The contacts form a compact set. Take the convex hull of $(r(t),tr(t))$ over those contacts in $\R^{2d}$. If zero lies outside, strict separation gives $a,b$ with $\ip{r(t)}{a+tb}$ uniformly positive at contacts. By continuity it stays positive on a neighborhood using the residual divided by $E$. For small $\varepsilon>0$,
+\[
+ \n{f-L-\varepsilon(a+tb)}^2=
+ \n{f-L}^2-2\varepsilon\ip{f-L}{a+tb}+\varepsilon^2\n{a+tb}^2 .
+\]
+The maximum decreases near the contacts. On their neighborhood's compact complement there was already a strict margin. This contradicts optimality. Carathéodory's theorem gives at most $2d+1$ points, and one or two distinct times cannot satisfy both moment equations. Conversely the weighted square expansion of \go{B4} certifies optimality whenever these conditions hold.\fin
+
+\key{P2}{Directional test}For a unit vector $v$ project $f$ onto $v$. By \go{B1} there is a scalar line $\ell_v$ with error at most $D/2$. Multiply the scalar residual at each contact by $p_i\ip v{r_i}$ and sum. The moments cancel both $\ell_v$ and the projection of $L$, giving
+\[
+       E \sum_i p_i\ip v{r_i}^2\le
+             \frac D2\sum_i p_i|\ip v{r_i}|.
+\]
+One can choose a different scalar fit for each direction. The cancellation is what allows all these tests to concern the same vector line.
+
+\trail{This contact proof supplies geometric information beyond the finite test. The Lean proof of \go{C1} uses convex feasibility and requires no contact measure.}
+
+\heading{07 \quad CONTACT GEOMETRY}{Two upper bounds in the plane}{angular}
+\key{P3}{Angular estimate}Write the planar unit residuals as $(\cos\alpha_i,\sin\alpha_i)$. Sum \go{P2} over two orthogonal directions to get
+\[
+ \frac{2E}{D}\le H(\theta)=
+   \sum_i p_i\big(|\cos(\theta-\alpha_i)|+|\sin(\theta-\alpha_i)|\big).
+\]
+The period $\pi/2$ has integral 2. There are at most five breakpoints per period. Split the period at those points and add cuts to make five intervals. Between cuts $H$ is a sinusoid. A sinusoid on an interval of length $h$ integrates to the sum of its endpoint values times $\tan(h/2)$, by direct integration. Convexity of the tangent on $[0,\pi/4]$ therefore gives $2\ge 10\min H\tan(\pi/20)$. Hence
+\[
+                   C_2\le\frac{1}{10\tan(\pi/20)}=0.63137515\ldots .
+\]
+
+\key{P4}{A finite certificate for Lean}There is also a purely rational upper bound. Use the 17 integers $s_i$ in \code{SharpFrame.lean}, starting at 0 and ending at $10^6$. Form the vertices $(s_i,s_{16-i})$ and their 16 edge vectors $w_i$. Include each quarter turn $Jw_i$. The certificate verifies every vertex has norm at most $10^6$, every edge length lies in $[98134,98136]$, and the two positive component magnitudes of each edge respectively decrease and increase.
+
+Write $\mathcal W$ for these 32 directions and $W=\sum_{i=0}^{15}\n{w_i}^2$. Then
+\[
+ \sum_{w\in\mathcal W}ww^\top=W I_2,\qquad
+ \sum_{w\in\mathcal W}|\ip xw|\le 2\cdot10^6\n x .
+\]
+The first follows pairwise. Rotate $x$ to the first quadrant. Projections of the vertices rise and then fall, so the absolute increments sum to twice the peak less the endpoint values. The turned edges restore those two endpoint values.
+
+Fit each $\ip wf$ by $\ell_w$ with error $\le98136D/2$. Test the residual of $W^{-1}\sum_w w\ell_w$ against unit vectors. Its norm is at most $10^6\cdot98136D/(16\cdot98134^2)\le0.636898D$.
+\trail{Together with \go{B4} and \go{B5} this proves $C_1<C_2<C_3$ entirely in Lean. The sharper angular estimate is a written proof.}
+
+\heading{08 \quad EXACT REPRESENTATIONS}{Why every fixed dimension is algebraic}{series}
+\key{X1}{A finite formula over the reals}Fix $d\ge1$. For each $3\le n\le 2d+1$, quantify over all $t_1<\cdots<t_n$ in $\R$, $v_1,\ldots,v_n\in\R^d$, and $\delta\ge0$. Require that
+\[
+\begin{split}
+ \bigwedge_{i<j<k}
+ \n{(t_k-t_i)v_j-(t_k-t_j)v_i-(t_j-t_i)v_k}^2
+ &\le \delta^2(t_k-t_i)^2\\[-1mm]
+ &\hspace{-35mm}\Longrightarrow\quad
+ \exists a,b\in\R^d\quad \bigwedge_i\n{v_i-a-t_i b}^2\le C^2\delta^2 .
+\end{split}
+\]
+The conjunction of these sentences with $C\ge0$ describes precisely the admissible constants by \go{C1}. Each norm square is a sum of coordinate squares. All coefficients are rational and the denominators of the original chord weights were positive.
+
+Real quantifier elimination \src{8} now gives a Boolean combination of polynomial sign tests in $C$ alone with rational coefficients. The admissible set is the closed ray $[C_d,\infty)$. If its endpoint were no root of any nonzero polynomial in the formula, all signs would be constant near that point, contradicting the boundary. Thus \emph{every fixed $C_d$ is real algebraic}.
+
+\sub{What would count as an exact evaluation?}
+An integer polynomial and a rational isolating interval, with proof that the selected root is the global threshold, would suffice. The argument above guarantees existence. It does not exhibit the polynomial for $C_2$ or $C_3$. The polynomial for the symmetric family in Chapter 15 solves a smaller problem.
+
+\sub{A separate route to the exact real number}
+The next two pages specify an absolutely convergent expansion whose coefficients are determined by finite rational tests. This gives error bounds at every truncation without invoking elimination. Its time and storage costs are extreme even at modest resolutions. The two descriptions serve different purposes.
+
+\trail{The finite equivalence is machine checked. The appeal to quantifier elimination and the endpoint argument are written mathematics. Neither requires a maximizer to exist.}
+
+\heading{08 \quad EXACT REPRESENTATIONS}{Defining the coefficients without knowing the answer}{grid}
+\key{X2}{Finite table test}Fix $n\ge0$, let $M=32\cdot2^n$, $h=1/M$ and $L=(2d+3)M^2$. Write
+\[
+       N_R=\{z/L:z\in\Z^d,\ |z_i|\le RL\text{ for all }i\}.
+\]
+The integer $J_{d,n}$ is the least $j\in\{0,\ldots,2M\}$ that passes the following test.
+
+\textbf{Tables.} For every $0\le m\le 2d+3$, choose every subset $S$ of at most $m$ distinct times from $\{i/(L+m):0\le i\le L+m\}$. Assign to each time $s$ a value $v_s\in N_2$. Keep a table only when
+\[
+ \min S\le1/4,\quad \max S\ge3/4,\quad
+ \n{v_s}\le2\text{ for every }s,\quad D_S\le1+10h.
+\]
+The two extreme-time conditions require witnesses, so empty tables are excluded.
+
+\textbf{Passing.} Each retained table must admit some $a,b\in N_{20}$ with $\n b\le17$ and $\n{v_s-a-sb}\le jh$ throughout the table. All tests reduce to rational arithmetic by squaring nonnegative quantities. The zero line passes at $j=2M$.
+
+\key{X3}{Upper rounding bound}We claim $J_{d,n}h\le C_d+13h$. Indeed \go{C2} gives a line fitting each table to $r=C_d(1+10h)\le2$. Its values at two separated anchors have norms at most 4. Their separation is at least $1/2$, hence $\n b\le16$ and $\n a\le20$. Rounding each coefficient vector on the grid, staying inside its coordinate box, costs at most $\sqrt d/L\le d/L\le h$ apiece. The rounded slope has norm at most 17. A radius $C_d+12h$ suffices. Taking the next multiple of $h$ costs at most one more step.
+
+\note{Dimension-specific instructions.}{For the plane take $L=7M^2$ with at most seven rows. For space take $L=9M^2$ with at most nine rows. The two extra rows compared with \go{C1} are anchors for rounding.}
+\trail{Lean uses finite sets represented in the real numbers. The proof gives finite definitions, not an optimized executable implementation. No full grid enumeration is claimed.}
+
+\heading{08 \quad EXACT REPRESENTATIONS}{Rounding close knots and summing the series}{digits}
+\key{X4}{Reverse bound}Write $J=J_{d,n}$. We show $C_d\le Jh+3h$. Remove the endpoint chord and divide by the original positive defect. The normalized curve has norm at most one and defect one. Take any $2d+1$ or fewer sample times, add 0 and 1 and sort the $m$ distinct times. Send the $i$th time, counting from one, to
+\[
+          \phi(t_i)=\frac{\lfloor Lt_i\rfloor+i}{L+m}.
+\]
+Ranks preserve strict order and $|\phi(t_i)-t_i|\le m/L\le h^2$. Round each original ordinate within $h$ into $N_2$. Keep the original ordinates attached to the transported times. There is no assumption that the curve varies slowly.
+
+For a triple of span at least $h$, the old and new interpolation weights differ by at most $2h$. Indeed the new weight interpolates the old endpoints to within $2h^2$ of the old middle time. The chord value changes by at most $4h$. For a shorter span, any two original values differ by at most $1+4h$. To see this, extend the pair to the farther endpoint of $I$ to get a span at least $1/2$. The nearer weight correction is at most $2h$ and the endpoint values differ by at most two. Convexity now controls the middle error for any new weight. Rounding the ordinates costs another $2h$, so both cases meet $1+10h$.
+
+The grid line transfers back at cost $h+17h^2\le3h$. The Helly argument then gives the same radius for the whole normalized curve. Undo normalization.
+
+\key{X5}{Exact series}Define $A_n=(J_{d,n}-5)/(32\cdot2^n)$ and $b_n=J_{d,n+1}-2J_{d,n}+5$. The two bounds imply $|A_n-C_d|\le8h=2^{-n-2}$. Subtract consecutive terms to get $|b_n|\le24$. Telescoping gives
+\[
+ \boxed{\displaystyle C_d=\frac{J_{d,0}-5}{32}
+           +\sum_{n=0}^\infty\frac{b_n}{32\cdot2^{n+1}}.}
+\]
+The digit bound gives absolute convergence. The partial sum with $n=0,\ldots,N-1$ is $A_N$. Its error is at most $2^{-N-2}$.
+
+\trail{Lean checks the general identity \code{exact_series} and the specializations \code{plane_series} and \code{space_series}. The two-sided estimates are independent of the analytic bounds in Part IV.}
+
+
+\heading{09 \quad REAL ANALYSIS}{Sharp estimates from smoothness}{real}
+\key{R1}{Curvature and blend error}Suppose $f:I\to\R^d$ has a derivative on the interval, one-sided at endpoints, satisfying $\n{f'(s)-f'(t)}\le M|s-t|$. The fundamental theorem of calculus gives
+\[
+ \n{f(x)-f(y)-(x-y)f'(y)}
+ \le\left|\int_y^x M|s-y|\der s\right|=\tfrac M2(x-y)^2 .
+\]
+For $x<y<z$ apply this at both outer points and average with weights $1-u,u$, where $u=(y-x)/(z-x)$. The derivative terms cancel, leaving
+\[
+ \n{\Delta_u f(x,z)}\le\tfrac M2(y-x)(z-y)
+ \le\tfrac M8(z-x)^2,\qquad D(f)\le M/8.
+\]
+A bound $\n{f''}\le M$ implies the same estimates by the mean value inequality.
+
+\sub{An integral representation of the discrepancy}
+For $C^2$ curves, integration by parts on the two pieces gives the exact identity
+\[
+ \Delta_u f(x,z)=-\int_x^z K_{x,y,z}(s)f''(s)\der s,\qquad
+ K_{x,y,z}(s)=
+ \begin{cases}
+ (s-x)(z-y)/(z-x),&x\le s\le y,\\
+ (y-x)(z-s)/(z-x),&y\le s\le z .
+ \end{cases}
+\]
+The two boundary contributions at $y$ involving $f'(y)$ cancel. The area of the triangle is $(y-x)(z-y)/2$. Thus the chord test is an average of curvature against a positive kernel.
+
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm,font=\small]
+\fill[pale] (0,0)--(4,1.46)--(10,0)--cycle;
+\draw[thick,teal] (0,0)--(4,1.46)--(10,0);
+\draw[ink] (-.45,0)--(10.45,0);
+\draw[dashed,muted] (4,0)--(4,1.46);
+\node[below] at (0,0) {$x$};\node[below] at (4,0) {$y$};\node[below] at (10,0) {$z$};
+\node[above] at (4,1.46) {$(y-x)(z-y)/(z-x)$};
+\end{tikzpicture}
+\end{center}
+\trail{The Green kernel above is a written representation. Lean proves the $M/8$ inequality by a tangent estimate, including for normed spaces without a completeness assumption.}
+
+\heading{09 \quad REAL ANALYSIS}{The best universal line from two samples}{cheb}
+\key{R2}{Sharp smooth fit}Under the hypotheses of \go{R1}, $E(f)\le M/16$. Use the secant line through the two Chebyshev nodes
+\[
+                   x=\tfrac12-\tfrac{\sqrt2}{4},\qquad
+                   z=\tfrac12+\tfrac{\sqrt2}{4}.
+\]
+For every $t$ in the interval the secant line $L$ satisfies
+\[
+                    \n{f(t)-L(t)}\le\tfrac M2|(t-x)(t-z)|.
+\]
+Between the nodes this is \go{R1}. When $t<x$, apply the chord estimate to the ordered triple $(t,x,z)$. Its error equals $(z-x)/(z-t)$ times the norm of the residual at $t$ because the residual vanishes at both nodes. Rearranging gives the same product. Reflect the interval for $t>z$. Since $(t-x)(t-z)=t^2-t+1/8$ ranges from $-1/8$ to $1/8$, the conclusion follows.
+
+\key{R3}{Quadratics attain both estimates}For $f(t)=a+tb+t^2 c$,
+\[
+ \Delta_u f(x,z)=-(y-x)(z-y)c,\qquad
+ D(f)=\n c/4,\qquad E(f)=\n c/8.
+\]
+The chord from 0 to 1 at its midpoint attains the defect. The line $L(t)=a-c/8+t(b+c)$ has residual $(t^2-t+1/8)c$. The bound $E\ge D/2$ certifies optimality. Here $M=2\n c$, so neither smoothness constant can be improved even for real scalar data.
+
+\sub{A sampling guarantee}
+For any grid containing the endpoints with largest gap $\rho$, let $P$ be the piecewise affine interpolant of samples with norm error at most $\varepsilon$. By \go{R1} and convexity, $\n{f-P}_\infty\le M\rho^2/8+\varepsilon=\eta$. Combining \go{C2} and \go{D4} yields
+\[
+               |E(f)-E_S|\le\eta,\qquad |D(f)-D_S|\le2\eta.
+\]
+For example, $M=8$, gap $0.1$ and noise $0.005$ give errors at most $0.015$ and $0.030$ respectively, in the original units.
+
+\trail{A sharp absolute estimate for a curvature class does not determine the largest relative error $E/D$. These are distinct optimization problems.}
+
+\heading{10 \quad COMPLEX ANALYSIS}{Complex readings and analytic rigidity}{complex}
+A complex output may encode two measured quantities as a single number. A complex input changes the domain of the calibration itself. These two extensions lead to different mathematical questions.
+
+\key{H1}{Complex traces}Let $f:I\to\C^m$ have the Hermitian Euclidean norm, and keep the interpolation weights and input real. The map
+\[
+      (z_1,\ldots,z_m)\mapsto(\Re z_1,\Im z_1,\ldots,\Re z_m,\Im z_m)
+\]
+is a real-linear surjective isometry. It takes affine lines $a+tb$ bijectively to real vector lines and preserves every residual. The sharp constant is $C_{2m}$. In particular a single complex reading has constant $C_2$. Multiplication by $e^{i\theta}$ leaves both errors unchanged.
+
+\sub{A worked example}
+The trace of $F(z)=1+iz+(2-i)z^2$ has $D=\sqrt5/4$ and $E=\sqrt5/8$ by \go{R3}. One best complex line is
+\[
+                     L(z)=1-(2-i)/8+2z.
+\]
+The imaginary direction contributes to the norm. Fitting the real part alone would omit a component of the actual discrepancy.
+
+\key{H2}{Rigidity}Let $\Omega\subset\C$ be connected and open, contain $I$, and let $F:\Omega\to\C^m$ be holomorphic. If $D(F|_I)=0$ then
+\[
+                   F(z)=F(0)+z(F(1)-F(0))\quad(z\in\Omega).
+\]
+By \go{D2} the difference from the right-hand side vanishes at every point of $I$. Each coordinate is holomorphic and the zero set has an accumulation point in $\Omega$. Apply the identity theorem to each coordinate. A real analytic continuation on a connected real neighborhood satisfies the corresponding real statement.
+
+\note{Why the hypotheses matter.}{The smooth function equal to zero on $(-\infty,1]$ and to $\exp(-1/(t-1)^2)$ for $t>1$ has zero interval defect. Its values beyond the interval are not forced by smoothness alone.}
+\trail{The thesis uses the analytic identity theorem and the usual complex derivative \src{9}. The formal result also covers complete complex normed targets.}
+
+\heading{10 \quad COMPLEX ANALYSIS}{Why small error need not continue}{instability}
+\key{H3}{Unbounded continuation}Fix any $p\in\C\setminus I$, target $w\in\C$, and $\varepsilon>0$. There is a polynomial $F$ such that
+\[
+ F(0)=F(1)=0,\quad F(p)=w,\quad
+ \max_{t\in I}|F(t)|\le\varepsilon/2,\qquad D(F|_I)\le\varepsilon.
+\]
+Choose a separating polynomial
+\[
+ q(z)=
+ \begin{cases}
+ 1-z,&\Re p<0,\\
+ z,&\Re p>1,\\
+ 1-(z-\Re p)^2,&0\le\Re p\le1.
+ \end{cases}
+\]
+On $I$ one has $|q(t)|\le1$. In the third case $p$ has nonzero imaginary part, so $q(p)=1+(\Im p)^2>1$. In the other cases $|q(p)|>1$ by the real part. Now take
+\[
+              F_n(z)=w\,\frac{z(z-1)}{p(p-1)}
+                            \left(\frac{q(z)}{q(p)}\right)^n .
+\]
+It interpolates the three prescribed values exactly. Its interval supremum is bounded by $|w|/(4|p(p-1)|\,|q(p)|^n)$, which tends to zero. The defect is at most twice that supremum. This proves the claim.
+
+\key{H4}{An independent circle bound}Suppose $F$ is holomorphic on $|z-c|<R$, continuous up to the boundary, and satisfies $|F(z)-a-bz|\le M$ on the boundary. Cauchy's formula for the derivative of the residual yields
+\[
+       |F'(c)-b|\le\frac1{2\pi}(2\pi R)\frac{M}{R^2}=\frac M R .
+\]
+The norm version follows from the contour integral estimate. The circle bound supplies information away from the observed interval. The polynomial construction proves that the trace defect by itself cannot supply that information.
+
+\trail{Analytic continuation is unique when exact values agree on a segment. Its instability under small perturbations is classical \src{10}. Lean verifies the existence of an entire interpolant by the polynomial construction above.}
+
+\heading{11 \quad RESTRICTED CLASSES}{Nearly linear charts can retain the full ratio}{dense}
+\key{A1}{Density transfer}Suppose a class of continuous curves is uniformly dense in $C(I,\R^d)$. If a constant $C$ works on that class, take $f_n\to f$ uniformly in it and pass $E(f_n)\le CD(f_n)$ to the limit using \go{D4}. Inclusion proves the converse. No division by a possibly vanishing defect is needed.
+
+By Weierstrass approximation \src{11}, approximate every real channel by a polynomial. This gives vector polynomial density. Pair real and imaginary approximants to obtain polynomials in one complex variable on the real interval. Since complex polynomials are entire, even the restriction to entire traces has the same constant $C_{2m}$ as arbitrary continuous complex curves.
+
+\key{A2}{Monotone polynomial calibrations}Fix $\eta>0$. Restrict the real vector curves to polynomials whose channels satisfy
+\[
+ p_i(0)=0,\quad p_i(1)=1,\quad p_i\text{ strictly increasing},\quad
+              |p_i'(t)-1|\le\eta\quad(t\in I).
+\]
+The sharp constant remains $C_d$.
+
+\pf Given an arbitrary vector polynomial $P$, remove its endpoint chord to form $H$. Put $M=\max_{i,t}|H_i'(t)|$ and $\lambda=\min(\eta,1/2)/(1+M)$. Set
+\[
+                             p_i(t)=t+\lambda H_i(t).
+\]
+Both endpoints hold, each slope is at least $1/2$, and its deviation from one is at most $\eta$. Affine invariance and homogeneity give $D(p)=\lambda D(P)$ and $E(p)=\lambda E(P)$. Thus any bound for the restricted class works for polynomials and hence for all curves by \go{A1}.\fin
+
+Every channel is a homeomorphism of $I$. For $0<\eta<1$ the mean value theorem gives
+\[
+        (1-\eta)|s-t|\le |p_i(s)-p_i(t)|\le(1+\eta)|s-t|.
+\]
+The inverse-defect estimate in \go{D5} now applies. The vector curve lives in a cube, while the competing affine line remains unrestricted.
+
+\trail{An absolute error floor or a fixed degree cap removes a step of this argument. The behavior under either extra constraint is a separate question.}
+
+
+\heading{12 \quad QUANTILE BOUNDS}{A scalar integral behind the vector problem}{spectral}
+This chapter derives an upper bound for every $C_d$ that stays below one as $d$ grows. Its numerical inequalities are checked separately using rational arithmetic. The analytic argument has not been formalized in Lean.
+
+\key{Q1}{Weighted determinant identity}Use the contact weights from \go{P1}, now writing $r_i=f(t_i)-L(t_i)$ for the \emph{unnormalized} residuals. Center and rescale the times to obtain increasing $x_i$ such that $\sum p_i x_i=0$ and $\sum p_i x_i^2=1$. This preserves every chord weight. For each coordinate $j$ form the matrix with rows $\sqrt{p_i}(1,x_i,r_{ij})$. Its Gram matrix is diagonal with entries $1,1,\sum p_i r_{ij}^2$ by the moment equations.
+
+By Cauchy--Binet, the Gram determinant is the sum of squared three-row minors. Each minor, up to sign, is the square root of its weight product times the span times a coordinate of the middle chord discrepancy. Summing over $j$ gives
+\[
+ E^2=\sum_{i<j<k}p_i p_j p_k (x_k-x_i)^2\n{e_{ijk}}^2,\qquad
+ \frac{E^2}{D^2}\le T:=\sum_{i<j<k}p_i p_j p_k(x_k-x_i)^2 .
+\]
+This discards the directions of the residuals. It leaves a problem in one real variable.
+
+\key{Q2}{Quantile form}On consecutive bins of lengths $p_i$ put $q(u)=x_i$. Write $Q(u)=\int_0^u q(s)\der s$, $a(u)=u^2-u+1/2$ and $J(q)=\int_0^1(aq^2+2Q^2)\der u$. Then $\n q_2=1$, $Q(0)=Q(1)=0$, and
+\[
+                    T=J(q)-\tfrac12\sum_i p_i^2(1+x_i^2).
+\]
+Indeed expand $\int_{0<u<v<1}(v-u)(q(v)-q(u))^2\der u\der v$. The pure squares give $\int aq^2$. The cross term is $-2\int_0^1 q(v)\int_0^v Q(u)\der u\der v=2\int Q^2$ by parts. On bins $i<k$, the mean difference $v-u$ is the mass strictly between them plus $(p_i+p_k)/2$. The first piece gives $T$. The rest uses $\sum_k p_k(x_i-x_k)^2=1+x_i^2$.
+
+\trail{The finite contact distribution has become a step function. The correction term keeps track of its atoms, and therefore of the ambient dimension.}
+
+\heading{12 \quad QUANTILE BOUNDS}{A bound independent of dimension}{qbound}
+\key{Q3}{A weighted integral inequality}Let $c>1$ be the unique solution of $c=\operatorname{arctanh}(1/c)$, and put $\lambda=(1+c^2)/4$. The right side of the defining equation decreases continuously from infinity to zero. With $z=(2u-1)/c$, set
+\[
+              g(u)=1-z\operatorname{arctanh}z,\qquad
+              A(u)=\lambda-a(u)=c^2(1-z^2)/4 .
+\]
+The function $g$ is positive on the interior and vanishes linearly at both ends. Since $(\operatorname{arctanh}z+z/(1-z^2))'=2/(1-z^2)^2$, direct differentiation gives $(Ag')'+2g=0$. For $q,Q$ in \go{Q2},
+\[
+    \lambda\n q_2^2-J(q)
+    =\int_0^1 A g^2\left((Q/g)'\right)^2\der u\ \ge0.
+\]
+To check the identity, expand the right side, integrate the cross term $-A(g'/g)(Q^2)'$ by parts, and use $(Ag')'/g=-2$. The boundary quantity $A(g'/g)Q^2$ vanishes since $Q$ is Lipschitz and zero at both ends. One can first integrate away from the endpoints and then take limits.
+
+\key{Q4}{Counting the atoms}If there are $n$ contact points and $m=\min p_i$, the correction satisfies
+\[
+ \sum_i p_i^2(1+x_i^2)
+ \ge\sum_i p_i^2+m
+ \ge m^2+\frac{(1-m)^2}{n-1}+m
+ \ge\frac1{n-1}.
+\]
+Use $\sum p_i x_i^2=1$, then Cauchy--Schwarz on the other $n-1$ weights. The last difference is $[nm^2+(n-3)m]/(n-1)\ge0$. By $3\le n\le 2d+1$,
+\[
+ \boxed{\displaystyle C_d^2\le \lambda-\frac1{4d},\qquad
+      \lambda=0.6098072099\ldots .}
+\]
+In particular $C_\infty\le\sqrt\lambda<0.78091$. This upper estimate need not be sharp. Equality in the integral inequality does not imply equality in the earlier chord estimate.
+
+\trail{The positive solution $g$ converts a second-order differential equation to a nonnegative square. The dimension correction comes from counting contacts, independently of this analytic step.}
+
+\heading{12 \quad QUANTILE BOUNDS}{Sharpening the three-dimensional estimate}{qgap}
+\key{Q5}{A second direction costs more}Put $q_0=-g'/\n{g'}_2$ and $p=\ip{q}{q_0}_{L^2}$. Both functions are nondecreasing, centered and normalized. Integrating the product of their pairwise differences over the unit square gives $0\le p\le1$. We claim
+\[
+                         J(q)\le\tfrac12+(\lambda-\tfrac12)p^2 .
+\]
+In the symmetric bilinear form associated to $J$, integration by parts with the equation for $g$ gives $J(q_0,h)=\lambda\ip{q_0}h$ for centered $h$. On the subspace of centered functions whose primitive also vanishes at $1/2$, repeat \go{Q3} on each half using $g_1=2u-1$ and $\lambda_1=1/2$. Indeed $A_1=u(1-u)$ and $(A_1g_1')'=-2g_1$. At the midpoint the primitive vanishes and the boundary term is zero. Thus $J(h)\le\n h_2^2/2$ there.
+
+If $r=q-pq_0$ violated that last bound, every nonzero combination of $r,q_0$ would violate it by orthogonality for both forms. Their two-dimensional span contains a nonzero element satisfying the one extra midpoint condition. This contradiction proves the claim. All functions needed here are bounded and piecewise smooth.
+
+\sub{An independent bound on the correction}
+Write $w(u)=2u-1$, $B=\ip w{q_0}$. Since $(\sqrt{1-w^2},w)$ is a unit vector, and projecting $w,q$ onto the complement of $q_0$ gives a Cauchy--Schwarz bound,
+\[
+ I_q:=\int_0^1\sqrt{1+q^2}\der u
+ \ \ge\ \frac\pi4+Bp-\sqrt{1/3-B^2}\sqrt{1-p^2}.
+\]
+Also $I_q\ge1$. For $\phi(z)=\operatorname{arctanh}z+z/(1-z^2)$, integration gives $\int_0^1 w\phi(w/c)\der u=c^3/2$ and $\int_0^1\phi(w/c)^2\der u=c^4/(2(c^2-1))$. For the first integral use $z\phi(z)=(z^2\operatorname{arctanh}z/2)' + z^2/[2(1-z^2)]$. For the second an antiderivative is $z\operatorname{arctanh}^2 z+z/(2(1-z^2))-\operatorname{arctanh}(z)/2$. Thus $B=c\sqrt{(c^2-1)/2}$.
+
+\trail{With at most seven bins, Cauchy--Schwarz gives $\sum_i p_i^2(1+x_i^2)\ge I_q^2/7$. The final comparison is purely one-dimensional.}
+
+\heading{12 \quad QUANTILE BOUNDS}{A rational certificate below 0.695}{qnum}
+\key{Q6}{Three channels}For $d=3$, \go{Q2} and \go{Q5} yield
+\[
+  T\le \tfrac12+(\lambda-\tfrac12)p^2-I_q^2/14.
+\]
+We give rounding directions explicitly. The series for $\operatorname{arctanh}x$ through power 127 has a nonnegative remainder at most $x^{129}/(129(1-x^2))$ for $0<x<1$. Evaluating at the reciprocal endpoints proves $1.1996786<c<1.1996787$. Consequently
+\[
+ B>0.56220,\quad \sqrt{1/3-B^2}<0.1314,\quad
+ \lambda-1/2<0.10981,\quad\pi/4>0.78539 .
+\]
+The last bound also follows from the alternating arctangent series using Machin's identity. For $p\le0.7$ we have
+\[
+              T\le 0.5+0.10981(0.7)^2-1/14<0.695^2.
+\]
+For $p>0.7$ let $y=\sqrt{(1-p)/(1+p)}<0.421$. Substitute $p=(1-y^2)/(1+y^2)$ and $\sqrt{1-p^2}=2y/(1+y^2)$ in the lower bound for $I_q$. The rounded lower expression is positive since $0.78539-0.1314>0$. Squaring, the quantity $14(1+y^2)^2(0.695^2-T)$ is at least
+\[
+\begin{aligned}
+ &0.0410088081-0.708293304\,y+3.2699810642\,y^2\\
+ &\hspace{28mm}{}-0.117308664\,y^3-1.7251762239\,y^4 .
+\end{aligned}
+\]
+On $[0,0.25]$ the final three terms sum to at least $3.13 y^2$. The resulting quadratic has negative discriminant and positive leading coefficient. On $[0.25,0.421]$ those terms sum to at least $2.90y^2$. The second lower quadratic is positive at $0.25$ and increasing thereafter. Compactness gives a uniform positive gap on both intervals. By \go{Q1},
+\[
+                                 \boxed{C_3<0.695.}
+\]
+\trail{The script \code{check_quantile.py} checks the rational comparisons. The stronger upper bound on this page is a written result. The independent Lean upper bound is $0.781$.}
+
+\heading{13 \quad SYMMETRIC CONFIGURATIONS}{Building high-dimensional witnesses}{kernel}
+\key{K1}{A feasible Gram matrix}Choose $N$ distinct knots in symmetric pairs $\pm s$ with $0<s<1$. For $x\le z$ define the symmetric kernel
+\[
+            K(x,z)=\max\left\{\frac{1+x}{1+z},\frac{1-z}{1-x}\right\}.
+\]
+We construct unit vectors $v_x$ in $\R^N$ with Gram matrix $(I_N+K)/2$, where $K$ also denotes the matrix of sampled kernel values.
+
+For positive magnitudes $s,t$ write $A(s,t)=1/(1+\max(s,t))$ and $B(s,t)=\min(s,t)A(s,t)$. Direct substitution gives
+\[
+                K(\sigma s,\tau t)=A(s,t)+\sigma\tau B(s,t),
+                        \qquad \sigma,\tau\in\{-1,1\}.
+\]
+The minimum kernel on nonnegative numbers is positive semidefinite because $\min(u,v)$ is the inner product of the indicator functions of $[0,u]$ and $[0,v]$. Apply this to the reciprocals $1/(1+s)$ for $A$. Products of Gram kernels have tensor-product realizations, so $B$ is positive semidefinite too. Attach the sign to the second feature vector and take the direct sum. This proves the required positivity. The diagonal is one.
+
+\sub{One inequality controls every triple}
+For $x<y<z$ put $a=(y-x)/(z-x)$, $b=1-a$. By reflection assume $|z|\ge|x|$. The maxima involving $z$ use the first fraction, so $K(y,z)=a+bK(x,z)$. Also
+\[
+ K(x,y)\ge\frac{1-y}{1-x}\ge b,
+\]
+where the final inequality follows from $z\le1$. Distinct knots have inner products $K/2$, hence
+\[
+\begin{aligned}
+ \n{v_y-bv_x-av_z}^2
+ &=1+b^2+a^2-bK(x,y)-aK(y,z)+abK(x,z)\\
+ &\le1 .
+\end{aligned}
+\]
+By \go{C2} each such table gives a continuous curve of defect at most one. The ambient dimension grows with the number of sampled knots.
+
+\trail{The identity matrix in the Gram construction keeps distinct samples separate even as their times approach one another. It must be retained when taking limits.}
+
+\heading{13 \quad SYMMETRIC CONFIGURATIONS}{A narrow interval for the limiting constant}{limit}
+\key{K2}{Concentrating the knots}Fix $0<t_1<\cdots<t_m\le1$, masses $b_i>0$ summing to one, and integers $k_i\ge1$. Choose $k_i$ positive knots near $t_i$ and their reflected partners. Give each such knot weight $p_x=b_i/(2k_i)$. Write $N=2\sum k_i$ and $\delta=\sum b_i t_i^2$. The best weighted mean squared affine error is
+\[
+   1-\n{\sum_x p_x v_x}^2
+      -\frac{\n{\sum_x p_x x v_x}^2}{\sum_x p_x x^2}.
+\]
+Complete squares in the intercept and slope using $\sum p_x x=0$. This minimum is at most $E_S^2$, which is at most $C_N^2$ by \go{K1}.
+
+Let the distinct knots tend to the targets, remaining strictly inside $(-1,1)$ at every finite stage. In the first square the signed part of $K$ cancels by reflection. In the second square the even part cancels. The diagonal identity terms contribute $\sum p_x^2/2$ and $\sum p_x^2 x^2/2$ before scaling. The resulting bound is
+\[
+\begin{aligned}
+ C_N^2&\ge L-\sum_i\frac{b_i^2}{4k_i}(1+t_i^2/\delta),\\
+ L&=1-\frac12\sum_{i,j}b_i b_j
+         \frac{1+t_i t_j\min(t_i,t_j)/\delta}{1+\max(t_i,t_j)} .
+\end{aligned}
+\]
+For $k_i=k$, $t=(1/4,1)$ and $b=(2/3,1/3)$ this gives $C_{4k}^2\ge7/12-25/(108k)$. A stronger choice uses the ten positions and masses
+\[
+\begin{aligned}
+ 100t&=(4,11,17,24,31,39,48,60,76,100),\\
+ 100b&=(10,10,11,10,10,9,7,6,4,23).
+\end{aligned}
+\]
+Rational substitution gives $\delta=8111/25000$ and
+\[
+ C_{20k}^2\ge\frac{1723704854979782713}{2906974343181480000}
+       -\frac{24868957}{324440000k}.
+\]
+Together with monotonicity and \go{Q4}, this yields
+\[
+                       \boxed{0.77003<C_\infty<0.78091.}
+\]
+\trail{The limit is over finite output dimensions. The approximation argument in \go{L2} identifies it with the constant for infinite-dimensional Hilbert spaces.}
+
+
+\heading{14 \quad RELATED WORK}{Placing the theory in existing mathematics}{related}
+\sub{Information, algebra and topology}
+The first chapters concern the information retained by a deterministic function. Shannon's lattice of information \src{1} organizes partitions by recoverability. Its lattice operations explain why two imperfect readings can jointly identify every swatch. Passing an operation to classes is the congruence test of universal algebra \src{2}. The quotient topology \src{3} says when the induced function is continuous. These are established foundations. The color terminology provides a common example for using them together.
+
+\sub{The closest existing extremal problem}
+The closest match is the theory of stability constants for approximately affine maps. Laczkovich and Paulin \src{12} and Castillo and Cabello Sánchez \src{13} study stability in linear spaces. Section 8 of \src{13} distinguishes the bounded constant $A_0(S,Y)$ from the unrestricted $A(S,Y)$. Their affine deviation uses all convex weights. Jensen deviation, which tests only the midpoint, has a separate definition.
+
+\key{L1}{Identification with standard constants}For the present convention,
+\[
+            C_d=A_0([0,1],\R^d)=A([0,1],\R^d).
+\]
+Any function meeting a finite all-weights defect bound stays within that bound of its endpoint chord, so it is bounded. More importantly, \go{C1} transfers the continuous bound to arbitrary finite tables. Apply those tables to an arbitrary function on the interval. The Helly and compactness argument uses only the inequalities on its values. It supplies one line even without continuity. The converse follows by inclusion. This proves the identification, now also checked by \code{unrestricted_constants}.
+
+\sub{Which earlier results settle part of the problem?}
+Corollary 6 of Nikodem and Wąsowicz \src{5} gives the scalar factor $1/2$. Braess and Dette \src{7} identify the contact conditions for best approximation in a finite-dimensional family of vector functions. The former controls every scalar projection. The latter supplies weights that eliminate the line parameters. The argument of \go{P2} depends on both ideas.
+
+\trail{No claim of novelty attaches here to the general definition of affine stability, partition refinement, congruence, quotient maps, or the scalar constant.}
+
+\heading{14 \quad RELATED WORK}{A comparison of nearby questions}{comparisons}
+\sub{Uniform approximation and smoothness}
+Donchev and Farkhi \src{14} extend Whitney-type approximation estimates to vector-valued functions. A common modulus measures a second difference at equal spacings. For $0\le x<x+2h\le1$, the norm of
+\[
+                    f(x+2h)-2f(x+h)+f(x)
+\]
+is twice the norm of the midpoint residual. Its supremum is at most $2D(f)$. A theorem involving only this modulus therefore needs a normalization check before its constant can be compared to ours. Chebyshev interpolation \src{15} accounts for the choice of two nodes in \go{R2}.
+
+Hytönen, Li and Naor \src{16} ask how large a sub-ball admits good affine approximation for Lipschitz maps into certain Banach spaces. The present question fixes the entire interval in advance and bounds the fit using the observed failure of convex combinations. These guarantees answer different experimental questions.
+
+\sub{Measurement and perception}
+Krantz \src{17} studies representation theorems for color-mixture structures. Zaslavsky and collaborators \src{18} study compression in color naming under communicative objectives. A deterministic naming map is useful here because its fibers can be examined exactly. It omits uncertainty in naming and the frequency-dependent costs that matter in communication.
+
+Metamerism supplies a concrete instance of \go{F1}. Distinct spectra can produce identical readings under one illuminant and distinct readings under another. The latter measurement cannot be a single-valued function of the former over the full sample set. Work on metamer mismatching \src{19} and its Hilbert-space analysis \src{20} studies the geometry of these possibilities. The fiber diameter is an observable measure of the resulting ambiguity.
+
+\sub{Physical mixing requires its own model}
+A convex combination of vectors can describe a stipulated coordinate operation. A pigment mixture also depends on material properties and the observation process \src{21}. To test a claim about paint one must specify the medium, the physical recipe, the instrument, the observer model and the distance used to score errors. The examples here give no empirical color standard.
+
+\trail{The literature comparison is targeted. A related paper using a different name or normalization could already contain an equivalent bound. The research questions below are open within this manuscript.}
+
+\heading{14 \quad RELATED WORK}{Two extensions and a test of scope}{extensions}
+\key{L2}{Infinite-dimensional Hilbert outputs}Let $H$ be an infinite-dimensional real Hilbert space. Define $E_H$ using the infimum of affine errors and $D_H$ as before for continuous curves. Then the sharp constant is precisely $C_\infty$ of \go{K2}.
+
+\pf Every $\R^d$ embeds isometrically into $H$ as a finite-dimensional subspace. Orthogonal projection shows that fitting those curves in $H$ gives no improvement. Hence $C_H\ge\sup_d C_d$. Conversely every continuous $H$-valued curve is uniformly continuous on $I$. Its piecewise linear interpolants on successively finer partitions converge uniformly, because a convex combination of two nearby values remains nearby. Each interpolant lies in the finite-dimensional span of its knot values. It satisfies $E_H(P)\le C_\infty D_H(P)$. The perturbation bounds \go{D4} hold for infima as well. Pass to the limit.\fin
+
+\key{L3}{Changing the output norm}With $\n v_\infty=\max_i |v_i|$ as the \emph{output} norm, the sharp constant is $1/2$ in every positive finite dimension. Each coordinate can be fitted independently. The maximum over the finitely many coordinates commutes with the supremum over knots and blend weights, so
+\[
+             E_{\max}(f)=\max_i E(f_i)=\tfrac12\max_i D(f_i)
+                     =\tfrac12D_{\max}(f).
+\]
+Comparing this result with \go{B4} shows precisely which structure matters. The Euclidean and maximum norms induce identical finite-dimensional topologies, yet they have different sharp stability constants.
+
+\sub{A proposed test for a physical palette}
+Given spectra measured twice under controlled conditions, call the two instrument maps $p$ and $q$. For each observed $p$-label record the diameter and radius of its $q$-values. Report a scalar midpoint estimate or vector enclosing-ball estimate and the sampling resolution. Only then examine a chosen calibration path using $D_S$ and $E_S$. Large fiber error indicates information loss before the calibration step. Large chord error indicates incompatibility with the chosen blend after a path has been specified.
+
+\trail{Both extensions are written corollaries. A general Banach space need not have contractive projections onto arbitrary finite-dimensional subspaces, so the Hilbert-space proof has a genuine geometric hypothesis.}
+
+\heading{14 \quad RELATED WORK}{Which claims deserve a novelty review?}{priority}
+To assess the contribution of a theory, replace its terminology with established notation and ask which statements remain nontrivial. Here the reading becomes a partition, translation becomes factorization, and the sharp constant becomes $A([0,1],\ell_2^d)$. That last identification makes it possible to state tentative contributions in a form that other researchers can search for and check.
+
+\sub{Claims supported by this manuscript}
+\textbf{A dimension separation.} The four- and five-knot certificates combined with the finite planar frame prove $C_1<C_2<C_3$. The two-sided separation survives arbitrary positive slope tolerances on polynomial channels. The exact numbers, the all-weights convention and the unrestricted fit are essential to this statement.
+
+\textbf{A finite description.} The Helly and interpolation argument gives a fixed sample budget. Rank-preserving time rounding yields an explicit signed series with a proof of the truncation error. A claim of computational practicality would require separate evidence about the size and performance of the coefficient tests.
+
+\textbf{A quantitative large-dimension question.} The contact identity \go{Q1}, the quantile estimate \go{Q4} and the positive semidefinite construction \go{K1} yield a narrow interval for the Hilbert-space constant. These written arguments are particularly worth independent review before publication.
+
+\sub{How to compare a possible prior result}
+Check six details before declaring a match. Is the input a line segment or a ball of growing dimension? Are all weights included? Is the output norm Euclidean? Is the affine approximant unrestricted? Is the error uniform on the whole input set? Is the result a sharp constant, an upper estimate, or an attained example?
+
+The search for this edition covered information partitions, congruences, approximate affinity, Jensen stability, vector uniform approximation, color measurement and metamer mismatch. A negative search result cannot prove priority. A source establishing one of the same conclusions should be cited beside that conclusion even when its proof uses entirely different machinery.
+
+\trail{Working assessment. The defensible contribution is a connected set of precise comparisons and certificates. Claims of first discovery remain unassigned pending a more exhaustive review.}
+
+\heading{15 \quad RESEARCH PROGRAM}{A solvable five-knot family}{next}
+\key{S1}{A restricted spatial problem}On $-1,-h,0,h,1$ with $0<h<1$ put values $0,A,V,B,0$. Require unit inner vectors and set
+\[
+          g=\frac1{2(1+h)},\quad A\cdot V=B\cdot V=g,\quad A\cdot B=2g-1/2.
+\]
+Write $U=(A+B)/2$ and $W=(B-A)/2$. Then $W$ is orthogonal to $U,V$ and $m=\n U^2=1/4+g$, $w=\n W^2=3/4-g$. Since $m>g^2$, these vectors exist in three dimensions. All ten defects are at most one, with equality on the endpoint chord. The accompanying script checks this by substituting $h=z/(1+z)$ and testing the nonnegative coefficients in the rational expressions for $1-\n{e_{ijk}}^2$.
+
+The squared best fit equals the maximum, over probability weights, of the least weighted squared error. One direction follows by averaging. For the other, the weights from \go{P1} give equality by expansion. The same contact proof holds for a finite set. The minimum over lines is concave in the weights, so reflection permits symmetric weights without loss. Give total mass $b$ to the inner pair, $c$ to the middle and $1-b-c$ to the endpoints. Completing squares gives
+\[
+ R=b+c-mb^2-2gbc-c^2-\frac{wh^2 b^2}{1-c-(1-h^2)b}.
+\]
+At a zero denominator the slope is irrelevant. The boundary maxima in the faces $b=0$, $b+c=1$, $c=0$, $h=0$, $h=1$ are bounded respectively by $1/4,1/4,3/8,3/8,2/5$. For example $m+wh^2\ge2/3$ controls $c=0$. Omitting the nonpositive slope term controls degeneracy as $h\to0$. The test $(b,c,h)=(.49,.27,.26)$ exceeds $2/5$.
+
+An interior maximum therefore exists. Eliminating the stationary equations gives a degree-12 polynomial in $h$ with one root in $(0,1)$. The symbolic certificate in \code{symmetric3.py} isolates it near $0.25900840796$ and brackets the maximum of $\sqrt R$ by
+\[
+             0.63703783220210411956<\max\sqrt R<0.63703783220210411957 .
+\]
+\trail{This bracket concerns the specified family only. Its left endpoint is a lower bound for $C_3$. The script uses SymPy and exact rational comparisons. This is separate from the Lean certificate \go{B5}.}
+
+\heading{15 \quad RESEARCH PROGRAM}{What remains to be proved}{questions}
+\key{U1}{Planar extremizers}Does $C_2=\sqrt{827+73\sqrt{73}}/64$? The obstruction has four times. An upper proof must cover five. A useful first target is a theorem ruling out an improvement by the fifth point, or an explicit five-knot counterexample with a certified ratio.
+
+\key{U2}{Spatial extremizers}Does the family in \go{S1} attain the unrestricted threshold? Search outside the reflection constraint and allow six and seven contacts. A single exact example with a larger ratio refutes the conjecture. Agreement across many numerical searches cannot establish it.
+
+\sub{A finite formulation for testing those conjectures}
+Subtract the endpoint chord from a finite table, scale to $D_S=1$ and form its Gram matrix $G_{ij}=\ip{v_i}{v_j}$. It is positive semidefinite, of rank at most $d$, and its endpoint rows vanish. Let $c_{ijk}$ contain the three chord coefficients of Chapter 5. Every constraint is
+\[
+                          c_{ijk}^{\top}G c_{ijk}\le1 .
+\]
+For probability weights $p$ with mean time $\bar t$ and positive variance $\sigma^2$, put $u_i=p_i(t_i-\bar t)$. The least weighted squared error is
+\[
+              \sum_i p_iG_{ii}-p^\top Gp-u^\top G u/\sigma^2.
+\]
+The contact criterion makes the maximum over $p$ equal to $E_S^2$. For fixed times and weights the expression is linear in $G$. Removing the rank restriction supplies an upper relaxation. A proof for the actual problem must also control the time and weight parameters, including collisions of neighboring knots.
+
+\key{U3}{Limiting geometry}Can the gap $0.77003<C_\infty<0.78091$ be closed? Examine the slack in \go{Q1} and the feasibility of moment distributions near the optimal function in \go{Q3}. Optimizing a scalar inequality alone can lose the requirement that all triples arise from the same vectors.
+
+\key{U4}{Absolute resolution}Fix degree, slope tolerance and an absolute lower limit on detectable defect. How large can $E/D$ be subject to all three? The rescaling in \go{A2} may move a curve below that floor.
+
+\trail{These are research questions. An accepted resolution should come with an exact certificate, its normalization, the scope of the quantifiers and a reproducible check.}
+
+
+\heading{APPENDIX A \quad EVIDENCE}{Proof register and numerical claims}{ledger}
+The first set of enclosures follows from the Lean results, with the planar radical rounded down for display. The right column also uses the analytic arguments and arithmetic certificates in this manuscript. All decimal inequalities use outward rounding.
+
+\begin{center}\small
+\begin{tabular}{lll}\toprule
+& \textbf{Lean bounds} & \textbf{Including written arguments}\\ \midrule
+$C_1$ & $1/2$ & $1/2$\\
+$C_2$ & $[0.59512839,0.636898]$ & $[0.59512839,0.631376]$\\
+$C_3$ & $[0.6370377,0.781]$ & $(0.6370378322,0.695)$\\
+$C_\infty$ & monotone limit, at most 1 & $(0.77003,0.78091)$\\ \bottomrule
+\end{tabular}
+\end{center}
+
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm,font=\sffamily\small]
+\draw[muted] (0,0)--(12,0);
+\foreach \i/\a in {0/0.50,2/0.55,4/0.60,6/0.65,8/0.70,10/0.75,12/0.80}{
+\draw[fog] (\i,.08)--(\i,3.45);
+\draw[muted] (\i,0)--(\i,-.1)node[below]{\a};}
+\foreach \yy/\m in {3.1/1,2.35/2,1.6/3,.85/\infty}{
+\node[anchor=east] at (-.25,\yy) {$C_{\m}$};}
+\fill[teal] (0,3.1) circle(3pt);
+\draw[muted,line width=2pt] (3.80514,2.52)--(5.47592,2.52);
+\draw[muted,line width=2pt] (5.481508,1.77)--(11.24,1.77);
+\draw[teal,line width=5pt] (3.80514,2.30)--(5.25504,2.30);
+\draw[teal,line width=5pt] (5.48151,1.55)--(7.8,1.55);
+\draw[teal,line width=5pt] (10.8012,.85)--(11.2364,.85);
+\node[anchor=west,text=teal] at (1,3.1){\footnotesize exact};
+\end{tikzpicture}
+\end{center}
+{\small\color{muted}Figure 3. Thin lines show the Lean enclosures in dimensions two and three. Thick lines use the additional written bounds. The horizontal scale is common. These are deterministic enclosures.}
+
+\sub{How to interpret the checks}
+\textbf{Lean.} The source project compiles with Lean 4.19.0 and mathlib v4.19.0. The axiom report lists the dependencies of 347 public theorems and lemmas. Only the standard principles of propositional extensionality, classical choice and quotient soundness occur. The count includes auxiliary statements. A compiler check concerns the stated formal propositions.
+
+\textbf{Written proof.} The contact, angular, elimination, spectral, kernel and infinite-dimensional arguments are presented for mathematical review. Completing their Lean formalization remains future work.
+
+\textbf{Arithmetic checks.} Python checks selected inequalities using exact fractions. SymPy checks algebraic steps in the restricted optimization. Neither substitutes for verifying the mathematical reduction used by its script.
+
+\trail{For a conservative citation of the dimension gap, use \code{Sharp.strict_gaps}. Its proof does not depend on the stronger numerical claims in the right column.}
+
+\heading{APPENDIX A \quad EVIDENCE}{Locating the formal statements}{lookup}
+The companion archive contains a single project. The root file \code{Shade.lean} imports the 41 source modules. Names below omit the enclosing namespace \code{Sharp} or \code{Shading}. Search for the declarations to see their exact hypotheses.
+
+{\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{.17\linewidth}>{\raggedright\arraybackslash}p{.77\linewidth}@{}}\toprule
+\textbf{Results} & \textbf{Formal entry points}\\\midrule
+F1--F4 & \code{unique_translation_iff}, \code{reversible_iff}, \code{property_iff}, \code{factor_real_iff}\\
+O1--O2 & \code{palette_mix_iff}, \code{Chart.mix_change}, \code{Chart.change_comp}\\
+T2--T3, M1--M2 & \code{Chart.sameOpens_iff}, \code{Chart.regions}, \code{Chart.isometry_iff}, \code{average_over_charts}\\
+D1--D3 & \code{defect_unit_iff_blends}, \code{fit_E}, \code{error_bounds}\\
+T4, D4--D5 & \code{quotient_topology_eq}, \code{isClosed_fit}, \code{D_comp_le}, \code{abs_D_comp_sub}, \code{IsRamp.inverse_bounds}\\
+C0--C2 & \code{const_eq_sSup}, \code{good_iff_finite}, \code{good_fit} and the polygonal extension in \code{SharpPolygon}\\
+B1--B5, P4 & \code{sharp_one}, \code{const_mono}, \code{dimension_limit}, \code{simplex_lower}, \code{const_plane}, \code{const_space}, \code{strict_gaps}\\
+X2--X5 & \code{index_pass}, \code{approx_error}, \code{geometric_error}, \code{digit_bound}, \code{abs_summable}, \code{exact_series}\\
+R1--R3 & \code{defect_of_deriv_lipschitz}, \code{fit_of_second_deriv}, \code{quad_defect_iff}, \code{quad_fit_iff}\\
+H1--H4 & \code{complex_fin_constant}, \code{holomorphic_rigidity}, \code{continuation_unbounded}, \code{cauchy_affine_error}\\
+A1--A2, L1 & \code{curveGood_of_dense}, \code{vector_entire_constant}, \code{ramp_constant}, \code{unrestricted_constants}\\\bottomrule
+\end{tabular}\par}
+\sub{Reproduction}
+From the unpacked project with the pinned toolchain, run \code{lake update}, \code{lake exe cache get}, \code{lake build}, then \code{lake env lean -DwarningAsError=true Audit.lean}. The included \code{verification.txt} records the audited declarations. The release build here used a local copy of the pinned mathlib source and its cache.
+
+\trail{Written supplements include the general-arity descent argument, quotient completeness, the integral in M3, the Green kernel, the sample-noise estimate, and results P1--P3, X1, Q1--Q6, K1--K2, L2--L3 and S1. U1--U4 remain open here.}
+
+\heading{APPENDIX B \quad REFERENCES}{Foundations and analysis}{biblio}
+Each linked title identifies a source or a source record. The annotations explain the role of the source in this text. The notes distinguish a cited general theorem from its application to a shade.
+\begingroup\small\setlength{\parskip}{9pt}
+\bibrow{1}{C. E. Shannon (1953). \doi{10.1109/TIT.1953.1188572}{The lattice theory of information}.}{The ordering of deterministic information by partitions.}
+\bibrow{2}{S. Burris and H. P. Sankappanavar (1981). \href{https://www.math.uwaterloo.ca/~snburris/htdocs/UALG/univ-algebra.pdf}{\emph{A Course in Universal Algebra}}, Chapter II, \S5.}{Equivalence relations compatible with a family of operations.}
+\bibrow{3}{J. R. Munkres. \href{https://web.math.ucsb.edu/~bigelow/books/munkres1.pdf}{\emph{Topology}}, \S22, The quotient topology.}{The universal property underlying the continuity claim in \go{T1}.}
+\bibrow{4}{\href{https://www.comm.utoronto.ca/~frank/notes/caratheodory.pdf}{\emph{Convexity notes on Carathéodory and Helly}}, University of Toronto.}{Finite-dimensional convex-hull and intersection principles. See also \href{https://leanprover-community.github.io/mathlib4_docs/Mathlib/Analysis/Convex/Radon.html}{mathlib's formal statement}.}
+\bibrow{5}{K. Nikodem and S. Wąsowicz (1995). \doi{10.1007/BF01827935}{A sandwich theorem and Hyers--Ulam stability of affine functions}. \emph{Aequationes Mathematicae} 49, 160--164.}{Corollary 6 gives the all-weights scalar result.}
+\bibrow{6}{\href{https://mathworld.wolfram.com/JungsTheorem.html}{\emph{Jung's theorem}}, MathWorld.}{Context for the diameter and enclosing-radius comparison. Chapter 6 proves the required simplex estimate directly.}
+\bibrow{7}{D. Braess and H. Dette (2013). \doi{10.1214/13-AOS1103}{Optimal discriminating designs for several competing regression models}. \href{https://arxiv.org/abs/1306.1320}{arXiv 1306.1320}.}{The characterization of best vector approximation in Section 4, particularly Theorem 4.2 in the journal version.}
+\bibrow{8}{\href{https://www.its.caltech.edu/~matilde/SemialgebraicSets.pdf}{\emph{An introduction to semi-algebraic sets}}.}{Quantifier elimination over real closed fields. The endpoint argument in \go{X1} is given here.}
+\bibrow{9}{MIT OpenCourseWare. \href{https://ocw.mit.edu/courses/18-112-functions-of-a-complex-variable-fall-2008/pages/lecture-notes/}{\emph{Functions of a Complex Variable}}, 18.112.}{Background for holomorphic functions and Cauchy integrals.}
+\bibrow{10}{L. N. Trefethen (2020). \doi{10.1007/s10543-020-00802-7}{Quantifying the ill-conditioning of analytic continuation}. \emph{BIT Numerical Mathematics} 60, 901--915.}{The difference between uniqueness and quantitative control of continuation.}
+\bibrow{11}{University of Tennessee. \href{https://web.math.utk.edu/~afreire/teaching/m448s18/m448s18RiemannStieltjes.pdf}{\emph{Lecture notes on integration and approximation}}, appendix.}{Bernstein polynomials and the Weierstrass theorem on an interval.}
+\endgroup
+\trail{References continue on the next page. The supporting Lean source pins a specific mathlib release. Online documentation can evolve independently.}
+
+\heading{APPENDIX B \quad REFERENCES}{Approximation and color measurement}{biblio2}
+\begingroup\small\setlength{\parskip}{9pt}
+\bibrow{12}{M. Laczkovich and R. Paulin (2011). \doi{10.1007/s00365-010-9104-9}{Stability constants in linear spaces}. \emph{Constructive Approximation} 34, 89--106.}{The general program of sharp stability constants.}
+\bibrow{13}{J. M. F. Castillo and F. Cabello Sánchez (2013). \href{https://arxiv.org/abs/1307.4382}{\emph{Stability constants and the homology of quasi-Banach spaces}}.}{Section 8 defines the bounded and unrestricted affine constants and the corresponding Jensen constants.}
+\bibrow{14}{T. D. Donchev and E. M. Farkhi (1990). \doi{10.1080/01630569008816385}{Moduli of smoothness of vector valued functions of a real variable and applications}.}{The abstract describes a vector-valued extension of Whitney's approximation theorem.}
+\bibrow{15}{\href{https://web.math.princeton.edu/~nfm2/chebyshev-interpolation.pdf}{\emph{Chebyshev interpolation}}, Princeton lecture notes.}{Choice of interpolation nodes and minimization of a uniform polynomial factor.}
+\bibrow{16}{T. Hytönen, S. Li and A. Naor. \href{https://collaborate.princeton.edu/en/publications/quantitative-affine-approximation-for-umd-targets/}{\emph{Quantitative affine approximation for UMD targets}}.}{The abstract specifies the local sub-ball approximation problem for Lipschitz maps.}
+\bibrow{17}{D. H. Krantz (1975). \doi{10.1016/0022-2496(75)90026-7}{Color measurement and color theory I. Representation theorem for Grassmann structures}. \emph{Journal of Mathematical Psychology} 12, 283--303.}{Axiomatic representation of color mixture.}
+\bibrow{18}{N. Zaslavsky, C. Kemp, T. Regier and N. Tishby (2018). \doi{10.1073/pnas.1800521115}{Efficient compression in color naming and its evolution}. \emph{PNAS}.}{A communication-oriented approach to color categories.}
+\bibrow{19}{A. D. Logvinenko, B. Funt and C. Godau (2014). \doi{10.1109/TIP.2013.2283148}{Metamer mismatching}. \emph{IEEE Transactions on Image Processing} 23, 34--43.}{Observed agreement under one condition can split under another.}
+\bibrow{20}{P. Morovic and J. Morovic (2026). \doi{10.1364/JOSAA.606954}{Color formation as a Hilbert space operator. Metamer mismatching and the limits of chromatic adaptation}.}{The abstract relates mismatch to operator norms and the image of metamer sets.}
+\bibrow{21}{Tricas-Ranchal et al. (2026). \doi{10.1016/j.dyepig.2025.113240}{A physically grounded model for predicting subtractive colour mixing}. \emph{Dyes and Pigments} 245, 113240.}{A physical contrast to the stipulated affine blend of this manuscript.}
+\endgroup
+\trail{Review scope as of \dateof. Entries labeled by abstract support the stated comparison only. No assertion of a complete literature search or discovery priority is intended.}
+
+\heading{APPENDIX C \quad REVISION RECORD}{A durable reference for the next edition}{revision}
+\key{V02}{Edition 0.2, \dateof}This edition consolidates the original swatch and coordinate notes, the affine-calibration review, and a larger formal proof project. It replaces informal references to a dimension constant with the explicit convention in \go{C0}. It introduces stable result labels and separates claims by their evidence.
+
+\sub{Conventions that define the problem}
+\begin{tabular}{@{}p{.26\linewidth}p{.69\linewidth}@{}}\toprule
+\textbf{Symbol} & \textbf{Meaning throughout the main problem}\\ \midrule
+$X,p,A_p$ & Objects, a reading, and its observed image.\\
+$I,d$ & Real input interval $[0,1]$ and positive real output dimension.\\
+$B_u,\Delta_u$ & Ordinary convex combination and its calibration residual.\\
+$D,D_S$ & All-weights chord defect on the full curve or a finite table.\\
+$E,E_S$ & Least uniform Euclidean error of an unrestricted affine line.\\
+$C_d,C_\infty$ & Sharp dimension constant and its monotone limit.\\
+$A_n,J_{d,n}$ & Finite-grid approximation and least passing integer in Chapter 8.\\
+$p_i,r_i$ & Contact weights and residuals. Chapter 7 normalizes their lengths. Chapter 12 restores the original scale.\\ \bottomrule
+\end{tabular}
+
+\sub{How to extend the manuscript}
+Keep the source file \code{Shade-Theory.tex} as the editable master and tag each new claim with a fresh identifier. Preserve older labels when moving a proof. If a later result changes an inequality to an equality, retain the original witness and point to the new global proof. Record any correction with the old statement, its failure mode and its replacement.
+
+For a new calibration model, specify the domain, target, norm, permitted blends, regularity and class of fits before comparing a constant. Record whether the evidence is a formal theorem, a written argument, an exact arithmetic check or an experiment.
+
+\note{Next decision.}{The highest-value test of \go{U1} is whether five knots can improve on \go{B4}. For \go{U2} the analogous task is to leave the symmetric family and certify a result for all tables through seven knots.}
+\trail{End of edition \edn.\quad The companion project is \code{Shade-Theory-Lean.zip}. All manuscript figures and references are contained in the editable source.}
+
+\end{document}

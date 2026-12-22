@@ -1,0 +1,1122 @@
+[
+  {
+    "assigned": 2,
+    "family": "list",
+    "group": "list17",
+    "question": "List: orange, red, blue. Is the first color red?",
+    "y": 0
+  },
+  {
+    "assigned": 0,
+    "family": "chain",
+    "group": "chain2",
+    "question": "John is taller than Tom. Tom is taller than Ben. Is Ben taller than John?",
+    "y": 0
+  },
+  {
+    "assigned": 8,
+    "family": "list",
+    "group": "list6",
+    "question": "List: green, orange, red. Is the second color red?",
+    "y": 0
+  },
+  {
+    "assigned": 2,
+    "family": "order",
+    "group": "order0",
+    "question": "Is 1 greater than 4?",
+    "y": 0
+  },
+  {
+    "assigned": 2,
+    "family": "chain",
+    "group": "chain15",
+    "question": "Tom is taller than Ben. Ben is taller than Paul. Is Paul taller than Tom?",
+    "y": 0
+  },
+  {
+    "assigned": 4,
+    "family": "chain",
+    "group": "chain16",
+    "question": "Alice is taller than Paul. John is taller than Alice. Is Paul taller than John?",
+    "y": 0
+  },
+  {
+    "assigned": 8,
+    "family": "sum",
+    "group": "sum4",
+    "question": "Is 6 + 4 equal to 10?",
+    "y": 1
+  },
+  {
+    "assigned": 2,
+    "family": "order",
+    "group": "order0",
+    "question": "Is 4 greater than 1?",
+    "y": 1
+  },
+  {
+    "assigned": 8,
+    "family": "chain",
+    "group": "chain2",
+    "question": "John is taller than Tom. Tom is taller than Ben. Is John taller than Ben?",
+    "y": 1
+  },
+  {
+    "assigned": 8,
+    "family": "sum",
+    "group": "sum17",
+    "question": "Is 3 + 5 equal to 8?",
+    "y": 1
+  },
+  {
+    "assigned": 8,
+    "family": "list",
+    "group": "list6",
+    "question": "List: green, orange, red. Is the second color orange?",
+    "y": 1
+  },
+  {
+    "assigned": 8,
+    "family": "order",
+    "group": "order17",
+    "question": "Is 7 greater than 0?",
+    "y": 1
+  },
+  {
+    "assigned": 8,
+    "family": "order",
+    "group": "order16",
+    "question": "Is 1 greater than 8?",
+    "y": 0
+  },
+  {
+    "assigned": 2,
+    "family": "sum",
+    "group": "sum0",
+    "question": "Is 4 + 9 equal to 13?",
+    "y": 1
+  },
+  {
+    "assigned": 8,
+    "family": "order",
+    "group": "order18",
+    "question": "Is 7 greater than 3?",
+    "y": 1
+  },
+  {
+    "assigned": 4,
+    "family": "list",
+    "group": "list18",
+    "question": "List: red, white, green. Is the first color red?",
+    "y": 1
+  },
+  {
+    "assigned": 0,
+    "family": "chain",
+    "group": "chain10",
+    "question": "Tom is taller than Mary. Mary is taller than Kate. Is Kate taller than Tom?",
+    "y": 0
+  },
+  {
+    "assigned": 4,
+    "family": "chain",
+    "group": "chain1",
+    "question": "Lisa is taller than Tom. Bob is taller than Lisa. Is Tom taller than Bob?",
+    "y": 0
+  },
+  {
+    "assigned": 2,
+    "family": "order",
+    "group": "order10",
+    "question": "Is 2 greater than 8?",
+    "y": 0
+  },
+  {
+    "assigned": 2,
+    "family": "list",
+    "group": "list2",
+    "question": "List: orange, yellow, black. Is the third color black?",
+    "y": 1
+  },
+  {
+    "assigned": 2,
+    "family": "sum",
+    "group": "sum8",
+    "question": "Is 8 + 5 equal to 13?",
+    "y": 1
+  },
+  {
+    "assigned": 0,
+    "family": "chain",
+    "group": "chain13",
+    "question": "John is taller than Sam. Sam is taller than Alice. Is John taller than Alice?",
+    "y": 1
+  },
+  {
+    "assigned": 2,
+    "family": "order",
+    "group": "order11",
+    "question": "Is 8 greater than 4?",
+    "y": 1
+  },
+  {
+    "assigned": 8,
+    "family": "sum",
+    "group": "sum7",
+    "question": "Is 6 + 5 equal to 12?",
+    "y": 0
+  },
+  {
+    "assigned": 0,
+    "family": "sum",
+    "group": "sum14",
+    "question": "Is 6 + 6 equal to 13?",
+    "y": 0
+  },
+  {
+    "assigned": 2,
+    "family": "sum",
+    "group": "sum4",
+    "question": "Is 6 + 4 equal to 11?",
+    "y": 0
+  },
+  {
+    "assigned": 0,
+    "family": "order",
+    "group": "order12",
+    "question": "Is 5 greater than 4?",
+    "y": 1
+  },
+  {
+    "assigned": 8,
+    "family": "chain",
+    "group": "chain14",
+    "question": "Bob is taller than Alice. Alice is taller than John. Is John taller than Bob?",
+    "y": 0
+  },
+  {
+    "assigned": 4,
+    "family": "chain",
+    "group": "chain5",
+    "question": "Mary is taller than Sam. Sam is taller than Kate. Is Kate taller than Mary?",
+    "y": 0
+  },
+  {
+    "assigned": 0,
+    "family": "order",
+    "group": "order13",
+    "question": "Is 3 greater than 5?",
+    "y": 0
+  },
+  {
+    "assigned": 2,
+    "family": "sum",
+    "group": "sum1",
+    "question": "Is 3 + 6 equal to 9?",
+    "y": 1
+  },
+  {
+    "assigned": 0,
+    "family": "chain",
+    "group": "chain15",
+    "question": "Tom is taller than Ben. Ben is taller than Paul. Is Tom taller than Paul?",
+    "y": 1
+  },
+  {
+    "assigned": 0,
+    "family": "order",
+    "group": "order8",
+    "question": "Is 1 greater than 5?",
+    "y": 0
+  },
+  {
+    "assigned": 0,
+    "family": "sum",
+    "group": "sum11",
+    "question": "Is 8 + 2 equal to 11?",
+    "y": 0
+  },
+  {
+    "assigned": 2,
+    "family": "chain",
+    "group": "chain13",
+    "question": "John is taller than Sam. Sam is taller than Alice. Is Alice taller than John?",
+    "y": 0
+  },
+  {
+    "assigned": 4,
+    "family": "list",
+    "group": "list4",
+    "question": "List: white, green, pink. Is the third color green?",
+    "y": 0
+  },
+  {
+    "assigned": 4,
+    "family": "list",
+    "group": "list9",
+    "question": "List: blue, green, red. Is the first color red?",
+    "y": 0
+  },
+  {
+    "assigned": 4,
+    "family": "order",
+    "group": "order13",
+    "question": "Is 5 greater than 3?",
+    "y": 1
+  },
+  {
+    "assigned": 4,
+    "family": "list",
+    "group": "list11",
+    "question": "List: blue, pink, red. Is the second color blue?",
+    "y": 0
+  },
+  {
+    "assigned": 2,
+    "family": "chain",
+    "group": "chain16",
+    "question": "Alice is taller than Paul. John is taller than Alice. Is John taller than Paul?",
+    "y": 1
+  },
+  {
+    "assigned": 0,
+    "family": "chain",
+    "group": "chain6",
+    "question": "Alice is taller than Sam. John is taller than Alice. Is John taller than Sam?",
+    "y": 1
+  },
+  {
+    "assigned": 8,
+    "family": "chain",
+    "group": "chain0",
+    "question": "Tom is taller than Paul. Paul is taller than Bob. Is Tom taller than Bob?",
+    "y": 1
+  },
+  {
+    "assigned": 2,
+    "family": "list",
+    "group": "list12",
+    "question": "List: green, orange, white. Is the first color orange?",
+    "y": 0
+  },
+  {
+    "assigned": 8,
+    "family": "list",
+    "group": "list5",
+    "question": "List: red, yellow, white. Is the third color red?",
+    "y": 0
+  },
+  {
+    "assigned": 4,
+    "family": "list",
+    "group": "list3",
+    "question": "List: red, green, yellow. Is the second color green?",
+    "y": 1
+  },
+  {
+    "assigned": 4,
+    "family": "order",
+    "group": "order4",
+    "question": "Is 2 greater than 0?",
+    "y": 1
+  },
+  {
+    "assigned": 8,
+    "family": "order",
+    "group": "order9",
+    "question": "Is 6 greater than 1?",
+    "y": 1
+  },
+  {
+    "assigned": 8,
+    "family": "list",
+    "group": "list8",
+    "question": "List: green, orange, blue. Is the first color green?",
+    "y": 1
+  },
+  {
+    "assigned": 4,
+    "family": "order",
+    "group": "order5",
+    "question": "Is 0 greater than 4?",
+    "y": 0
+  },
+  {
+    "assigned": 0,
+    "family": "list",
+    "group": "list0",
+    "question": "List: orange, white, black. Is the first color orange?",
+    "y": 1
+  },
+  {
+    "assigned": 0,
+    "family": "list",
+    "group": "list11",
+    "question": "List: blue, pink, red. Is the second color pink?",
+    "y": 1
+  },
+  {
+    "assigned": 2,
+    "family": "list",
+    "group": "list16",
+    "question": "List: pink, red, white. Is the first color pink?",
+    "y": 1
+  },
+  {
+    "assigned": 0,
+    "family": "sum",
+    "group": "sum1",
+    "question": "Is 3 + 6 equal to 10?",
+    "y": 0
+  },
+  {
+    "assigned": 8,
+    "family": "order",
+    "group": "order18",
+    "question": "Is 3 greater than 7?",
+    "y": 0
+  },
+  {
+    "assigned": 8,
+    "family": "chain",
+    "group": "chain9",
+    "question": "Tom is taller than Lisa. Alice is taller than Tom. Is Alice taller than Lisa?",
+    "y": 1
+  },
+  {
+    "assigned": 2,
+    "family": "sum",
+    "group": "sum16",
+    "question": "Is 2 + 6 equal to 8?",
+    "y": 1
+  },
+  {
+    "assigned": 8,
+    "family": "list",
+    "group": "list8",
+    "question": "List: green, orange, blue. Is the first color blue?",
+    "y": 0
+  },
+  {
+    "assigned": 4,
+    "family": "order",
+    "group": "order17",
+    "question": "Is 0 greater than 7?",
+    "y": 0
+  },
+  {
+    "assigned": 8,
+    "family": "sum",
+    "group": "sum14",
+    "question": "Is 6 + 6 equal to 12?",
+    "y": 1
+  },
+  {
+    "assigned": 8,
+    "family": "order",
+    "group": "order2",
+    "question": "Is 8 greater than 0?",
+    "y": 1
+  },
+  {
+    "assigned": 2,
+    "family": "chain",
+    "group": "chain8",
+    "question": "John is taller than Tom. Tom is taller than Lisa. Is John taller than Lisa?",
+    "y": 1
+  },
+  {
+    "assigned": 2,
+    "family": "sum",
+    "group": "sum10",
+    "question": "Is 9 + 6 equal to 14?",
+    "y": 0
+  },
+  {
+    "assigned": 0,
+    "family": "list",
+    "group": "list17",
+    "question": "List: orange, red, blue. Is the first color orange?",
+    "y": 1
+  },
+  {
+    "assigned": 2,
+    "family": "sum",
+    "group": "sum6",
+    "question": "Is 2 + 8 equal to 11?",
+    "y": 0
+  },
+  {
+    "assigned": 4,
+    "family": "order",
+    "group": "order7",
+    "question": "Is 1 greater than 7?",
+    "y": 0
+  },
+  {
+    "assigned": 8,
+    "family": "list",
+    "group": "list1",
+    "question": "List: orange, pink, green. Is the first color orange?",
+    "y": 1
+  },
+  {
+    "assigned": 4,
+    "family": "sum",
+    "group": "sum19",
+    "question": "Is 4 + 4 equal to 8?",
+    "y": 1
+  },
+  {
+    "assigned": 0,
+    "family": "sum",
+    "group": "sum6",
+    "question": "Is 2 + 8 equal to 10?",
+    "y": 1
+  },
+  {
+    "assigned": 8,
+    "family": "chain",
+    "group": "chain3",
+    "question": "Alice is taller than Tom. Ben is taller than Alice. Is Tom taller than Ben?",
+    "y": 0
+  },
+  {
+    "assigned": 8,
+    "family": "sum",
+    "group": "sum9",
+    "question": "Is 7 + 7 equal to 14?",
+    "y": 1
+  },
+  {
+    "assigned": 0,
+    "family": "sum",
+    "group": "sum12",
+    "question": "Is 9 + 1 equal to 10?",
+    "y": 1
+  },
+  {
+    "assigned": 4,
+    "family": "chain",
+    "group": "chain19",
+    "question": "John is taller than Kate. Lisa is taller than John. Is Lisa taller than Kate?",
+    "y": 1
+  },
+  {
+    "assigned": 0,
+    "family": "list",
+    "group": "list7",
+    "question": "List: black, red, blue. Is the third color blue?",
+    "y": 1
+  },
+  {
+    "assigned": 2,
+    "family": "list",
+    "group": "list3",
+    "question": "List: red, green, yellow. Is the second color red?",
+    "y": 0
+  },
+  {
+    "assigned": 8,
+    "family": "order",
+    "group": "order12",
+    "question": "Is 4 greater than 5?",
+    "y": 0
+  },
+  {
+    "assigned": 8,
+    "family": "sum",
+    "group": "sum13",
+    "question": "Is 6 + 9 equal to 16?",
+    "y": 0
+  },
+  {
+    "assigned": 0,
+    "family": "order",
+    "group": "order4",
+    "question": "Is 0 greater than 2?",
+    "y": 0
+  },
+  {
+    "assigned": 4,
+    "family": "sum",
+    "group": "sum19",
+    "question": "Is 4 + 4 equal to 7?",
+    "y": 0
+  },
+  {
+    "assigned": 2,
+    "family": "chain",
+    "group": "chain7",
+    "question": "Ben is taller than Sam. Paul is taller than Ben. Is Paul taller than Sam?",
+    "y": 1
+  },
+  {
+    "assigned": 0,
+    "family": "list",
+    "group": "list2",
+    "question": "List: orange, yellow, black. Is the third color orange?",
+    "y": 0
+  },
+  {
+    "assigned": 8,
+    "family": "chain",
+    "group": "chain18",
+    "question": "Mary is taller than Paul. Paul is taller than Kate. Is Mary taller than Kate?",
+    "y": 1
+  },
+  {
+    "assigned": 0,
+    "family": "sum",
+    "group": "sum5",
+    "question": "Is 7 + 6 equal to 14?",
+    "y": 0
+  },
+  {
+    "assigned": 2,
+    "family": "list",
+    "group": "list15",
+    "question": "List: blue, black, red. Is the third color blue?",
+    "y": 0
+  },
+  {
+    "assigned": 2,
+    "family": "chain",
+    "group": "chain7",
+    "question": "Ben is taller than Sam. Paul is taller than Ben. Is Sam taller than Paul?",
+    "y": 0
+  },
+  {
+    "assigned": 8,
+    "family": "sum",
+    "group": "sum12",
+    "question": "Is 9 + 1 equal to 9?",
+    "y": 0
+  },
+  {
+    "assigned": 0,
+    "family": "chain",
+    "group": "chain6",
+    "question": "Alice is taller than Sam. John is taller than Alice. Is Sam taller than John?",
+    "y": 0
+  },
+  {
+    "assigned": 0,
+    "family": "chain",
+    "group": "chain11",
+    "question": "Tom is taller than Sam. Sam is taller than Mary. Is Tom taller than Mary?",
+    "y": 1
+  },
+  {
+    "assigned": 4,
+    "family": "list",
+    "group": "list5",
+    "question": "List: red, yellow, white. Is the third color white?",
+    "y": 1
+  },
+  {
+    "assigned": 0,
+    "family": "order",
+    "group": "order6",
+    "question": "Is 7 greater than 8?",
+    "y": 0
+  },
+  {
+    "assigned": 0,
+    "family": "order",
+    "group": "order6",
+    "question": "Is 8 greater than 7?",
+    "y": 1
+  },
+  {
+    "assigned": 0,
+    "family": "chain",
+    "group": "chain8",
+    "question": "John is taller than Tom. Tom is taller than Lisa. Is Lisa taller than John?",
+    "y": 0
+  },
+  {
+    "assigned": 0,
+    "family": "chain",
+    "group": "chain19",
+    "question": "John is taller than Kate. Lisa is taller than John. Is Kate taller than Lisa?",
+    "y": 0
+  },
+  {
+    "assigned": 8,
+    "family": "order",
+    "group": "order19",
+    "question": "Is 9 greater than 8?",
+    "y": 1
+  },
+  {
+    "assigned": 0,
+    "family": "sum",
+    "group": "sum5",
+    "question": "Is 7 + 6 equal to 13?",
+    "y": 1
+  },
+  {
+    "assigned": 0,
+    "family": "order",
+    "group": "order8",
+    "question": "Is 5 greater than 1?",
+    "y": 1
+  },
+  {
+    "assigned": 0,
+    "family": "sum",
+    "group": "sum2",
+    "question": "Is 5 + 9 equal to 15?",
+    "y": 0
+  },
+  {
+    "assigned": 2,
+    "family": "order",
+    "group": "order14",
+    "question": "Is 5 greater than 2?",
+    "y": 1
+  },
+  {
+    "assigned": 2,
+    "family": "chain",
+    "group": "chain4",
+    "question": "Mary is taller than Alice. Tom is taller than Mary. Is Alice taller than Tom?",
+    "y": 0
+  },
+  {
+    "assigned": 4,
+    "family": "sum",
+    "group": "sum10",
+    "question": "Is 9 + 6 equal to 15?",
+    "y": 1
+  },
+  {
+    "assigned": 2,
+    "family": "sum",
+    "group": "sum15",
+    "question": "Is 2 + 7 equal to 8?",
+    "y": 0
+  },
+  {
+    "assigned": 0,
+    "family": "sum",
+    "group": "sum18",
+    "question": "Is 3 + 1 equal to 4?",
+    "y": 1
+  },
+  {
+    "assigned": 4,
+    "family": "order",
+    "group": "order3",
+    "question": "Is 6 greater than 8?",
+    "y": 0
+  },
+  {
+    "assigned": 4,
+    "family": "chain",
+    "group": "chain5",
+    "question": "Mary is taller than Sam. Sam is taller than Kate. Is Mary taller than Kate?",
+    "y": 1
+  },
+  {
+    "assigned": 8,
+    "family": "chain",
+    "group": "chain1",
+    "question": "Lisa is taller than Tom. Bob is taller than Lisa. Is Bob taller than Tom?",
+    "y": 1
+  },
+  {
+    "assigned": 4,
+    "family": "sum",
+    "group": "sum0",
+    "question": "Is 4 + 9 equal to 14?",
+    "y": 0
+  },
+  {
+    "assigned": 4,
+    "family": "chain",
+    "group": "chain18",
+    "question": "Mary is taller than Paul. Paul is taller than Kate. Is Kate taller than Mary?",
+    "y": 0
+  },
+  {
+    "assigned": 4,
+    "family": "chain",
+    "group": "chain12",
+    "question": "Tom is taller than Paul. Paul is taller than Kate. Is Tom taller than Kate?",
+    "y": 1
+  },
+  {
+    "assigned": 2,
+    "family": "list",
+    "group": "list14",
+    "question": "List: white, orange, pink. Is the second color orange?",
+    "y": 1
+  },
+  {
+    "assigned": 4,
+    "family": "chain",
+    "group": "chain11",
+    "question": "Tom is taller than Sam. Sam is taller than Mary. Is Mary taller than Tom?",
+    "y": 0
+  },
+  {
+    "assigned": 4,
+    "family": "order",
+    "group": "order7",
+    "question": "Is 7 greater than 1?",
+    "y": 1
+  },
+  {
+    "assigned": 2,
+    "family": "list",
+    "group": "list19",
+    "question": "List: blue, white, yellow. Is the second color yellow?",
+    "y": 0
+  },
+  {
+    "assigned": 4,
+    "family": "sum",
+    "group": "sum16",
+    "question": "Is 2 + 6 equal to 7?",
+    "y": 0
+  },
+  {
+    "assigned": 8,
+    "family": "order",
+    "group": "order2",
+    "question": "Is 0 greater than 8?",
+    "y": 0
+  },
+  {
+    "assigned": 8,
+    "family": "chain",
+    "group": "chain9",
+    "question": "Tom is taller than Lisa. Alice is taller than Tom. Is Lisa taller than Alice?",
+    "y": 0
+  },
+  {
+    "assigned": 4,
+    "family": "sum",
+    "group": "sum3",
+    "question": "Is 4 + 1 equal to 5?",
+    "y": 1
+  },
+  {
+    "assigned": 0,
+    "family": "order",
+    "group": "order1",
+    "question": "Is 6 greater than 2?",
+    "y": 1
+  },
+  {
+    "assigned": 4,
+    "family": "sum",
+    "group": "sum3",
+    "question": "Is 4 + 1 equal to 6?",
+    "y": 0
+  },
+  {
+    "assigned": 0,
+    "family": "list",
+    "group": "list12",
+    "question": "List: green, orange, white. Is the first color green?",
+    "y": 1
+  },
+  {
+    "assigned": 4,
+    "family": "order",
+    "group": "order5",
+    "question": "Is 4 greater than 0?",
+    "y": 1
+  },
+  {
+    "assigned": 2,
+    "family": "order",
+    "group": "order15",
+    "question": "Is 5 greater than 8?",
+    "y": 0
+  },
+  {
+    "assigned": 0,
+    "family": "order",
+    "group": "order19",
+    "question": "Is 8 greater than 9?",
+    "y": 0
+  },
+  {
+    "assigned": 8,
+    "family": "list",
+    "group": "list14",
+    "question": "List: white, orange, pink. Is the second color pink?",
+    "y": 0
+  },
+  {
+    "assigned": 8,
+    "family": "sum",
+    "group": "sum8",
+    "question": "Is 8 + 5 equal to 12?",
+    "y": 0
+  },
+  {
+    "assigned": 2,
+    "family": "order",
+    "group": "order15",
+    "question": "Is 8 greater than 5?",
+    "y": 1
+  },
+  {
+    "assigned": 0,
+    "family": "order",
+    "group": "order10",
+    "question": "Is 8 greater than 2?",
+    "y": 1
+  },
+  {
+    "assigned": 8,
+    "family": "sum",
+    "group": "sum17",
+    "question": "Is 3 + 5 equal to 9?",
+    "y": 0
+  },
+  {
+    "assigned": 8,
+    "family": "order",
+    "group": "order9",
+    "question": "Is 1 greater than 6?",
+    "y": 0
+  },
+  {
+    "assigned": 2,
+    "family": "chain",
+    "group": "chain0",
+    "question": "Tom is taller than Paul. Paul is taller than Bob. Is Bob taller than Tom?",
+    "y": 0
+  },
+  {
+    "assigned": 2,
+    "family": "sum",
+    "group": "sum7",
+    "question": "Is 6 + 5 equal to 11?",
+    "y": 1
+  },
+  {
+    "assigned": 8,
+    "family": "list",
+    "group": "list16",
+    "question": "List: pink, red, white. Is the first color red?",
+    "y": 0
+  },
+  {
+    "assigned": 8,
+    "family": "chain",
+    "group": "chain17",
+    "question": "Lisa is taller than Ben. Alice is taller than Lisa. Is Ben taller than Alice?",
+    "y": 0
+  },
+  {
+    "assigned": 4,
+    "family": "list",
+    "group": "list18",
+    "question": "List: red, white, green. Is the first color white?",
+    "y": 0
+  },
+  {
+    "assigned": 4,
+    "family": "sum",
+    "group": "sum18",
+    "question": "Is 3 + 1 equal to 5?",
+    "y": 0
+  },
+  {
+    "assigned": 4,
+    "family": "chain",
+    "group": "chain4",
+    "question": "Mary is taller than Alice. Tom is taller than Mary. Is Tom taller than Alice?",
+    "y": 1
+  },
+  {
+    "assigned": 8,
+    "family": "sum",
+    "group": "sum11",
+    "question": "Is 8 + 2 equal to 10?",
+    "y": 1
+  },
+  {
+    "assigned": 2,
+    "family": "order",
+    "group": "order11",
+    "question": "Is 4 greater than 8?",
+    "y": 0
+  },
+  {
+    "assigned": 2,
+    "family": "order",
+    "group": "order1",
+    "question": "Is 2 greater than 6?",
+    "y": 0
+  },
+  {
+    "assigned": 2,
+    "family": "list",
+    "group": "list4",
+    "question": "List: white, green, pink. Is the third color pink?",
+    "y": 1
+  },
+  {
+    "assigned": 2,
+    "family": "chain",
+    "group": "chain14",
+    "question": "Bob is taller than Alice. Alice is taller than John. Is Bob taller than John?",
+    "y": 1
+  },
+  {
+    "assigned": 4,
+    "family": "list",
+    "group": "list10",
+    "question": "List: blue, yellow, white. Is the second color yellow?",
+    "y": 1
+  },
+  {
+    "assigned": 2,
+    "family": "sum",
+    "group": "sum9",
+    "question": "Is 7 + 7 equal to 13?",
+    "y": 0
+  },
+  {
+    "assigned": 0,
+    "family": "list",
+    "group": "list10",
+    "question": "List: blue, yellow, white. Is the second color white?",
+    "y": 0
+  },
+  {
+    "assigned": 4,
+    "family": "list",
+    "group": "list15",
+    "question": "List: blue, black, red. Is the third color red?",
+    "y": 1
+  },
+  {
+    "assigned": 4,
+    "family": "list",
+    "group": "list13",
+    "question": "List: blue, green, orange. Is the first color green?",
+    "y": 0
+  },
+  {
+    "assigned": 0,
+    "family": "list",
+    "group": "list1",
+    "question": "List: orange, pink, green. Is the first color green?",
+    "y": 0
+  },
+  {
+    "assigned": 8,
+    "family": "list",
+    "group": "list19",
+    "question": "List: blue, white, yellow. Is the second color white?",
+    "y": 1
+  },
+  {
+    "assigned": 4,
+    "family": "sum",
+    "group": "sum13",
+    "question": "Is 6 + 9 equal to 15?",
+    "y": 1
+  },
+  {
+    "assigned": 0,
+    "family": "list",
+    "group": "list0",
+    "question": "List: orange, white, black. Is the first color white?",
+    "y": 0
+  },
+  {
+    "assigned": 2,
+    "family": "chain",
+    "group": "chain3",
+    "question": "Alice is taller than Tom. Ben is taller than Alice. Is Ben taller than Tom?",
+    "y": 1
+  },
+  {
+    "assigned": 0,
+    "family": "chain",
+    "group": "chain17",
+    "question": "Lisa is taller than Ben. Alice is taller than Lisa. Is Alice taller than Ben?",
+    "y": 1
+  },
+  {
+    "assigned": 4,
+    "family": "order",
+    "group": "order14",
+    "question": "Is 2 greater than 5?",
+    "y": 0
+  },
+  {
+    "assigned": 8,
+    "family": "chain",
+    "group": "chain12",
+    "question": "Tom is taller than Paul. Paul is taller than Kate. Is Kate taller than Tom?",
+    "y": 0
+  },
+  {
+    "assigned": 0,
+    "family": "sum",
+    "group": "sum2",
+    "question": "Is 5 + 9 equal to 14?",
+    "y": 1
+  },
+  {
+    "assigned": 4,
+    "family": "chain",
+    "group": "chain10",
+    "question": "Tom is taller than Mary. Mary is taller than Kate. Is Tom taller than Kate?",
+    "y": 1
+  },
+  {
+    "assigned": 2,
+    "family": "order",
+    "group": "order3",
+    "question": "Is 8 greater than 6?",
+    "y": 1
+  },
+  {
+    "assigned": 2,
+    "family": "list",
+    "group": "list13",
+    "question": "List: blue, green, orange. Is the first color blue?",
+    "y": 1
+  },
+  {
+    "assigned": 0,
+    "family": "list",
+    "group": "list7",
+    "question": "List: black, red, blue. Is the third color black?",
+    "y": 0
+  },
+  {
+    "assigned": 4,
+    "family": "order",
+    "group": "order16",
+    "question": "Is 8 greater than 1?",
+    "y": 1
+  },
+  {
+    "assigned": 4,
+    "family": "sum",
+    "group": "sum15",
+    "question": "Is 2 + 7 equal to 9?",
+    "y": 1
+  },
+  {
+    "assigned": 8,
+    "family": "list",
+    "group": "list9",
+    "question": "List: blue, green, red. Is the first color blue?",
+    "y": 1
+  }
+]

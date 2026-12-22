@@ -1,0 +1,770 @@
+[
+  {
+    "distractor": 7,
+    "family": "greater",
+    "group": "greater4",
+    "question": "Is x greater than 4?",
+    "xval": 7,
+    "y": 1
+  },
+  {
+    "distractor": 1,
+    "family": "subtraction",
+    "group": "subtraction3",
+    "question": "Is x - 1 less than 2?",
+    "xval": 1,
+    "y": 1
+  },
+  {
+    "distractor": 2,
+    "family": "addition",
+    "group": "addition4",
+    "question": "Is x + 2 greater than 6?",
+    "xval": 9,
+    "y": 1
+  },
+  {
+    "distractor": 4,
+    "family": "addition",
+    "group": "addition6",
+    "question": "Is x + 2 greater than 8?",
+    "xval": 4,
+    "y": 0
+  },
+  {
+    "distractor": 1,
+    "family": "less",
+    "group": "less2",
+    "question": "Is x less than 2?",
+    "xval": 5,
+    "y": 0
+  },
+  {
+    "distractor": 1,
+    "family": "subtraction",
+    "group": "subtraction2",
+    "question": "Is x - 1 less than 1?",
+    "xval": 1,
+    "y": 1
+  },
+  {
+    "distractor": 9,
+    "family": "greater",
+    "group": "greater5",
+    "question": "Is x greater than 5?",
+    "xval": 1,
+    "y": 0
+  },
+  {
+    "distractor": 4,
+    "family": "less",
+    "group": "less6",
+    "question": "Is x less than 6?",
+    "xval": 8,
+    "y": 0
+  },
+  {
+    "distractor": 8,
+    "family": "greater",
+    "group": "greater2",
+    "question": "Is x greater than 2?",
+    "xval": 8,
+    "y": 1
+  },
+  {
+    "distractor": 6,
+    "family": "less",
+    "group": "less3",
+    "question": "Is x less than 3?",
+    "xval": 6,
+    "y": 0
+  },
+  {
+    "distractor": 7,
+    "family": "greater",
+    "group": "greater4",
+    "question": "Is x greater than 4?",
+    "xval": 2,
+    "y": 0
+  },
+  {
+    "distractor": 5,
+    "family": "less",
+    "group": "less2",
+    "question": "Is x less than 2?",
+    "xval": 5,
+    "y": 0
+  },
+  {
+    "distractor": 6,
+    "family": "addition",
+    "group": "addition3",
+    "question": "Is x + 2 greater than 5?",
+    "xval": 6,
+    "y": 1
+  },
+  {
+    "distractor": 8,
+    "family": "addition",
+    "group": "addition6",
+    "question": "Is x + 2 greater than 8?",
+    "xval": 8,
+    "y": 1
+  },
+  {
+    "distractor": 8,
+    "family": "less",
+    "group": "less6",
+    "question": "Is x less than 6?",
+    "xval": 4,
+    "y": 1
+  },
+  {
+    "distractor": 7,
+    "family": "greater",
+    "group": "greater6",
+    "question": "Is x greater than 6?",
+    "xval": 7,
+    "y": 1
+  },
+  {
+    "distractor": 5,
+    "family": "less",
+    "group": "less7",
+    "question": "Is x less than 7?",
+    "xval": 5,
+    "y": 1
+  },
+  {
+    "distractor": 1,
+    "family": "less",
+    "group": "less2",
+    "question": "Is x less than 2?",
+    "xval": 1,
+    "y": 1
+  },
+  {
+    "distractor": 5,
+    "family": "greater",
+    "group": "greater6",
+    "question": "Is x greater than 6?",
+    "xval": 7,
+    "y": 1
+  },
+  {
+    "distractor": 9,
+    "family": "addition",
+    "group": "addition4",
+    "question": "Is x + 2 greater than 6?",
+    "xval": 2,
+    "y": 0
+  },
+  {
+    "distractor": 5,
+    "family": "addition",
+    "group": "addition2",
+    "question": "Is x + 2 greater than 4?",
+    "xval": 5,
+    "y": 1
+  },
+  {
+    "distractor": 8,
+    "family": "addition",
+    "group": "addition7",
+    "question": "Is x + 2 greater than 9?",
+    "xval": 6,
+    "y": 0
+  },
+  {
+    "distractor": 6,
+    "family": "subtraction",
+    "group": "subtraction5",
+    "question": "Is x - 1 less than 4?",
+    "xval": 6,
+    "y": 0
+  },
+  {
+    "distractor": 4,
+    "family": "subtraction",
+    "group": "subtraction5",
+    "question": "Is x - 1 less than 4?",
+    "xval": 6,
+    "y": 0
+  },
+  {
+    "distractor": 5,
+    "family": "subtraction",
+    "group": "subtraction6",
+    "question": "Is x - 1 less than 5?",
+    "xval": 9,
+    "y": 0
+  },
+  {
+    "distractor": 6,
+    "family": "subtraction",
+    "group": "subtraction5",
+    "question": "Is x - 1 less than 4?",
+    "xval": 4,
+    "y": 1
+  },
+  {
+    "distractor": 2,
+    "family": "greater",
+    "group": "greater4",
+    "question": "Is x greater than 4?",
+    "xval": 2,
+    "y": 0
+  },
+  {
+    "distractor": 1,
+    "family": "less",
+    "group": "less4",
+    "question": "Is x less than 4?",
+    "xval": 9,
+    "y": 0
+  },
+  {
+    "distractor": 4,
+    "family": "addition",
+    "group": "addition5",
+    "question": "Is x + 2 greater than 7?",
+    "xval": 8,
+    "y": 1
+  },
+  {
+    "distractor": 8,
+    "family": "less",
+    "group": "less7",
+    "question": "Is x less than 7?",
+    "xval": 5,
+    "y": 1
+  },
+  {
+    "distractor": 7,
+    "family": "subtraction",
+    "group": "subtraction3",
+    "question": "Is x - 1 less than 2?",
+    "xval": 1,
+    "y": 1
+  },
+  {
+    "distractor": 6,
+    "family": "less",
+    "group": "less3",
+    "question": "Is x less than 3?",
+    "xval": 1,
+    "y": 1
+  },
+  {
+    "distractor": 2,
+    "family": "greater",
+    "group": "greater4",
+    "question": "Is x greater than 4?",
+    "xval": 7,
+    "y": 1
+  },
+  {
+    "distractor": 1,
+    "family": "greater",
+    "group": "greater2",
+    "question": "Is x greater than 2?",
+    "xval": 1,
+    "y": 0
+  },
+  {
+    "distractor": 3,
+    "family": "greater",
+    "group": "greater7",
+    "question": "Is x greater than 7?",
+    "xval": 9,
+    "y": 1
+  },
+  {
+    "distractor": 8,
+    "family": "less",
+    "group": "less7",
+    "question": "Is x less than 7?",
+    "xval": 8,
+    "y": 0
+  },
+  {
+    "distractor": 9,
+    "family": "greater",
+    "group": "greater5",
+    "question": "Is x greater than 5?",
+    "xval": 9,
+    "y": 1
+  },
+  {
+    "distractor": 5,
+    "family": "less",
+    "group": "less2",
+    "question": "Is x less than 2?",
+    "xval": 1,
+    "y": 1
+  },
+  {
+    "distractor": 3,
+    "family": "subtraction",
+    "group": "subtraction7",
+    "question": "Is x - 1 less than 6?",
+    "xval": 3,
+    "y": 1
+  },
+  {
+    "distractor": 1,
+    "family": "addition",
+    "group": "addition2",
+    "question": "Is x + 2 greater than 4?",
+    "xval": 5,
+    "y": 1
+  },
+  {
+    "distractor": 7,
+    "family": "greater",
+    "group": "greater6",
+    "question": "Is x greater than 6?",
+    "xval": 5,
+    "y": 0
+  },
+  {
+    "distractor": 8,
+    "family": "addition",
+    "group": "addition5",
+    "question": "Is x + 2 greater than 7?",
+    "xval": 8,
+    "y": 1
+  },
+  {
+    "distractor": 8,
+    "family": "less",
+    "group": "less6",
+    "question": "Is x less than 6?",
+    "xval": 8,
+    "y": 0
+  },
+  {
+    "distractor": 3,
+    "family": "subtraction",
+    "group": "subtraction7",
+    "question": "Is x - 1 less than 6?",
+    "xval": 8,
+    "y": 0
+  },
+  {
+    "distractor": 7,
+    "family": "subtraction",
+    "group": "subtraction2",
+    "question": "Is x - 1 less than 1?",
+    "xval": 1,
+    "y": 1
+  },
+  {
+    "distractor": 6,
+    "family": "addition",
+    "group": "addition7",
+    "question": "Is x + 2 greater than 9?",
+    "xval": 8,
+    "y": 1
+  },
+  {
+    "distractor": 9,
+    "family": "less",
+    "group": "less4",
+    "question": "Is x less than 4?",
+    "xval": 1,
+    "y": 1
+  },
+  {
+    "distractor": 7,
+    "family": "subtraction",
+    "group": "subtraction3",
+    "question": "Is x - 1 less than 2?",
+    "xval": 7,
+    "y": 0
+  },
+  {
+    "distractor": 1,
+    "family": "greater",
+    "group": "greater3",
+    "question": "Is x greater than 3?",
+    "xval": 9,
+    "y": 1
+  },
+  {
+    "distractor": 9,
+    "family": "less",
+    "group": "less4",
+    "question": "Is x less than 4?",
+    "xval": 9,
+    "y": 0
+  },
+  {
+    "distractor": 2,
+    "family": "addition",
+    "group": "addition3",
+    "question": "Is x + 2 greater than 5?",
+    "xval": 2,
+    "y": 0
+  },
+  {
+    "distractor": 1,
+    "family": "addition",
+    "group": "addition2",
+    "question": "Is x + 2 greater than 4?",
+    "xval": 1,
+    "y": 0
+  },
+  {
+    "distractor": 2,
+    "family": "addition",
+    "group": "addition3",
+    "question": "Is x + 2 greater than 5?",
+    "xval": 6,
+    "y": 1
+  },
+  {
+    "distractor": 3,
+    "family": "subtraction",
+    "group": "subtraction4",
+    "question": "Is x - 1 less than 3?",
+    "xval": 6,
+    "y": 0
+  },
+  {
+    "distractor": 3,
+    "family": "greater",
+    "group": "greater7",
+    "question": "Is x greater than 7?",
+    "xval": 3,
+    "y": 0
+  },
+  {
+    "distractor": 4,
+    "family": "less",
+    "group": "less6",
+    "question": "Is x less than 6?",
+    "xval": 4,
+    "y": 1
+  },
+  {
+    "distractor": 9,
+    "family": "greater",
+    "group": "greater3",
+    "question": "Is x greater than 3?",
+    "xval": 1,
+    "y": 0
+  },
+  {
+    "distractor": 4,
+    "family": "addition",
+    "group": "addition5",
+    "question": "Is x + 2 greater than 7?",
+    "xval": 4,
+    "y": 0
+  },
+  {
+    "distractor": 1,
+    "family": "greater",
+    "group": "greater2",
+    "question": "Is x greater than 2?",
+    "xval": 8,
+    "y": 1
+  },
+  {
+    "distractor": 9,
+    "family": "greater",
+    "group": "greater3",
+    "question": "Is x greater than 3?",
+    "xval": 9,
+    "y": 1
+  },
+  {
+    "distractor": 2,
+    "family": "less",
+    "group": "less5",
+    "question": "Is x less than 5?",
+    "xval": 2,
+    "y": 1
+  },
+  {
+    "distractor": 1,
+    "family": "less",
+    "group": "less3",
+    "question": "Is x less than 3?",
+    "xval": 1,
+    "y": 1
+  },
+  {
+    "distractor": 1,
+    "family": "greater",
+    "group": "greater5",
+    "question": "Is x greater than 5?",
+    "xval": 1,
+    "y": 0
+  },
+  {
+    "distractor": 2,
+    "family": "addition",
+    "group": "addition4",
+    "question": "Is x + 2 greater than 6?",
+    "xval": 2,
+    "y": 0
+  },
+  {
+    "distractor": 6,
+    "family": "addition",
+    "group": "addition3",
+    "question": "Is x + 2 greater than 5?",
+    "xval": 2,
+    "y": 0
+  },
+  {
+    "distractor": 7,
+    "family": "less",
+    "group": "less5",
+    "question": "Is x less than 5?",
+    "xval": 2,
+    "y": 1
+  },
+  {
+    "distractor": 1,
+    "family": "greater",
+    "group": "greater3",
+    "question": "Is x greater than 3?",
+    "xval": 1,
+    "y": 0
+  },
+  {
+    "distractor": 9,
+    "family": "subtraction",
+    "group": "subtraction6",
+    "question": "Is x - 1 less than 5?",
+    "xval": 9,
+    "y": 0
+  },
+  {
+    "distractor": 9,
+    "family": "subtraction",
+    "group": "subtraction6",
+    "question": "Is x - 1 less than 5?",
+    "xval": 5,
+    "y": 1
+  },
+  {
+    "distractor": 8,
+    "family": "subtraction",
+    "group": "subtraction7",
+    "question": "Is x - 1 less than 6?",
+    "xval": 3,
+    "y": 1
+  },
+  {
+    "distractor": 1,
+    "family": "less",
+    "group": "less4",
+    "question": "Is x less than 4?",
+    "xval": 1,
+    "y": 1
+  },
+  {
+    "distractor": 1,
+    "family": "subtraction",
+    "group": "subtraction2",
+    "question": "Is x - 1 less than 1?",
+    "xval": 7,
+    "y": 0
+  },
+  {
+    "distractor": 6,
+    "family": "addition",
+    "group": "addition7",
+    "question": "Is x + 2 greater than 9?",
+    "xval": 6,
+    "y": 0
+  },
+  {
+    "distractor": 1,
+    "family": "subtraction",
+    "group": "subtraction3",
+    "question": "Is x - 1 less than 2?",
+    "xval": 7,
+    "y": 0
+  },
+  {
+    "distractor": 9,
+    "family": "greater",
+    "group": "greater7",
+    "question": "Is x greater than 7?",
+    "xval": 9,
+    "y": 1
+  },
+  {
+    "distractor": 8,
+    "family": "addition",
+    "group": "addition7",
+    "question": "Is x + 2 greater than 9?",
+    "xval": 8,
+    "y": 1
+  },
+  {
+    "distractor": 6,
+    "family": "subtraction",
+    "group": "subtraction4",
+    "question": "Is x - 1 less than 3?",
+    "xval": 6,
+    "y": 0
+  },
+  {
+    "distractor": 7,
+    "family": "less",
+    "group": "less5",
+    "question": "Is x less than 5?",
+    "xval": 7,
+    "y": 0
+  },
+  {
+    "distractor": 9,
+    "family": "addition",
+    "group": "addition4",
+    "question": "Is x + 2 greater than 6?",
+    "xval": 9,
+    "y": 1
+  },
+  {
+    "distractor": 4,
+    "family": "subtraction",
+    "group": "subtraction5",
+    "question": "Is x - 1 less than 4?",
+    "xval": 4,
+    "y": 1
+  },
+  {
+    "distractor": 8,
+    "family": "subtraction",
+    "group": "subtraction7",
+    "question": "Is x - 1 less than 6?",
+    "xval": 8,
+    "y": 0
+  },
+  {
+    "distractor": 4,
+    "family": "addition",
+    "group": "addition6",
+    "question": "Is x + 2 greater than 8?",
+    "xval": 8,
+    "y": 1
+  },
+  {
+    "distractor": 7,
+    "family": "subtraction",
+    "group": "subtraction2",
+    "question": "Is x - 1 less than 1?",
+    "xval": 7,
+    "y": 0
+  },
+  {
+    "distractor": 1,
+    "family": "greater",
+    "group": "greater5",
+    "question": "Is x greater than 5?",
+    "xval": 9,
+    "y": 1
+  },
+  {
+    "distractor": 8,
+    "family": "addition",
+    "group": "addition5",
+    "question": "Is x + 2 greater than 7?",
+    "xval": 4,
+    "y": 0
+  },
+  {
+    "distractor": 6,
+    "family": "subtraction",
+    "group": "subtraction4",
+    "question": "Is x - 1 less than 3?",
+    "xval": 3,
+    "y": 1
+  },
+  {
+    "distractor": 3,
+    "family": "subtraction",
+    "group": "subtraction4",
+    "question": "Is x - 1 less than 3?",
+    "xval": 3,
+    "y": 1
+  },
+  {
+    "distractor": 2,
+    "family": "less",
+    "group": "less5",
+    "question": "Is x less than 5?",
+    "xval": 7,
+    "y": 0
+  },
+  {
+    "distractor": 5,
+    "family": "addition",
+    "group": "addition2",
+    "question": "Is x + 2 greater than 4?",
+    "xval": 1,
+    "y": 0
+  },
+  {
+    "distractor": 8,
+    "family": "addition",
+    "group": "addition6",
+    "question": "Is x + 2 greater than 8?",
+    "xval": 4,
+    "y": 0
+  },
+  {
+    "distractor": 5,
+    "family": "subtraction",
+    "group": "subtraction6",
+    "question": "Is x - 1 less than 5?",
+    "xval": 5,
+    "y": 1
+  },
+  {
+    "distractor": 1,
+    "family": "less",
+    "group": "less3",
+    "question": "Is x less than 3?",
+    "xval": 6,
+    "y": 0
+  },
+  {
+    "distractor": 5,
+    "family": "less",
+    "group": "less7",
+    "question": "Is x less than 7?",
+    "xval": 8,
+    "y": 0
+  },
+  {
+    "distractor": 9,
+    "family": "greater",
+    "group": "greater7",
+    "question": "Is x greater than 7?",
+    "xval": 3,
+    "y": 0
+  },
+  {
+    "distractor": 8,
+    "family": "greater",
+    "group": "greater2",
+    "question": "Is x greater than 2?",
+    "xval": 1,
+    "y": 0
+  },
+  {
+    "distractor": 5,
+    "family": "greater",
+    "group": "greater6",
+    "question": "Is x greater than 6?",
+    "xval": 5,
+    "y": 0
+  }
+]
