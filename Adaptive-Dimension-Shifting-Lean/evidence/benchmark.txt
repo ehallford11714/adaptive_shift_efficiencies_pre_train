@@ -1,0 +1,9 @@
+Verified 1350 CSV rows from 81 replay files. 1431 scheduled validation overlaps matched exactly.
+Settings may share a prefix. Hits count settings, not independent trials.
+       2.30  square 0/135 hits, smallest gap +0.463099   triangular 0/135 hits, smallest gap +0.422620
+       3.00  square 0/135 hits, smallest gap +0.988607   triangular 0/135 hits, smallest gap +0.934242
+       2.50  square 0/135 hits, smallest gap +0.608445   triangular 0/135 hits, smallest gap +0.506665
+       2.00  square 0/135 hits, smallest gap +0.560332   triangular 0/135 hits, smallest gap +0.541663
+dense-final  square 0/135 hits, smallest gap +0.592528   triangular 0/135 hits, smallest gap +0.576484
+2.30 square: best 2.76309884 at step 143 on 43_16_fixed_0. 24/60 adaptive settings could score after an exchange. Best adaptive minimum following an exchange: 2.78443813.
+2.30 triangular: best 2.72261959 at step 168 on 43_16_fixed_0. 24/60 adaptive settings could score after an exchange. Best adaptive minimum following an exchange: 2.72933495.
